@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Honda City รถเก๋งส่วนกลาง">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E343B"/>
+      <stop offset="1" stop-color="#1B1D20"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E2E6EB"/>
+      <stop offset="0.5" stop-color="#B4BCC5"/>
+      <stop offset="1" stop-color="#707883"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5E6A79"/>
+      <stop offset="1" stop-color="#22272D"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+
+  <circle cx="150" cy="118" r="70" fill="none" stroke="#3A3F46" stroke-width="1.5"/>
+  <circle cx="150" cy="118" r="42" fill="none" stroke="#3A3F46" stroke-width="1.5" opacity="0.6"/>
+
+  <ellipse cx="404" cy="420" rx="330" ry="18" fill="#000000" opacity="0.42"/>
+  <line x1="60" y1="422" x2="740" y2="422" stroke="#3A3F46" stroke-width="2"/>
+
+  <!-- ตัวถังรถเก๋ง -->
+  <path d="M88 370 V320 C88 304 98 292 116 286 L196 268 L274 196 C290 178 312 168 340 168 H454 C486 168 510 178 532 196 L612 268 L690 286 C712 292 724 306 724 326 V350 C724 362 714 370 700 370 Z" fill="url(#body)"/>
+  <path d="M286 192 C300 178 320 174 342 174 H452 C480 174 500 182 518 198 L566 254 H260 Z" fill="#FFFFFF" opacity="0.34"/>
+  <path d="M92 334 H720 V346 C720 360 712 370 700 370 H88 V334 Z" fill="#4B5563" opacity="0.42"/>
+  <rect x="88" y="318" width="632" height="4" fill="#7C8490" opacity="0.5"/>
+
+  <!-- กระจกข้าง -->
+  <path d="M292 190 C304 180 320 180 336 180 H410 V250 H266 Z" fill="url(#glass)"/>
+  <path d="M422 180 H452 C474 180 492 188 508 200 L548 250 H422 Z" fill="url(#glass)"/>
+  <path d="M302 192 L328 188 L302 244 L280 246 Z" fill="#FFFFFF" opacity="0.14"/>
+  <path d="M434 188 L468 192 L478 244 L436 244 Z" fill="#FFFFFF" opacity="0.09"/>
+
+  <!-- เส้นประตู -->
+  <path d="M414 180 V342 M540 214 L556 292 V342" stroke="#6B7480" stroke-width="2" opacity="0.75"/>
+  <rect x="392" y="280" width="24" height="7" rx="3.5" fill="#333941"/>
+  <rect x="576" y="280" width="24" height="7" rx="3.5" fill="#333941"/>
+  <!-- กระจกมองข้าง -->
+  <path d="M552 238 C562 232 576 234 580 242 C578 250 566 252 556 250 Z" fill="#3F454D"/>
+
+  <!-- ไฟหน้าและกันชน -->
+  <path d="M680 286 L724 300 V314 H676 Z" fill="#F3F4F6" opacity="0.9"/>
+  <rect x="96" y="330" width="26" height="12" rx="5" fill="#9CA3AF"/>
+  <path d="M700 352 H726 V358 C726 366 718 370 710 370 H700 Z" fill="#3F454D"/>
+
+  <!-- ซุ้มล้อและล้อ -->
+  <circle cx="236" cy="374" r="60" fill="#1B1D20"/>
+  <circle cx="604" cy="374" r="60" fill="#1B1D20"/>
+  <g>
+    <circle cx="236" cy="374" r="49" fill="#131517"/>
+    <circle cx="236" cy="374" r="30" fill="#6E7681"/>
+    <circle cx="236" cy="374" r="12" fill="#2E3237"/>
+    <circle cx="236" cy="374" r="41" fill="none" stroke="#3A3F46" stroke-width="3"/>
+  </g>
+  <g>
+    <circle cx="604" cy="374" r="49" fill="#131517"/>
+    <circle cx="604" cy="374" r="30" fill="#6E7681"/>
+    <circle cx="604" cy="374" r="12" fill="#2E3237"/>
+    <circle cx="604" cy="374" r="41" fill="none" stroke="#3A3F46" stroke-width="3"/>
+  </g>
+
+  <rect x="346" y="340" width="100" height="22" rx="5" fill="#E5E7EB" opacity="0.9"/>
+  <rect x="358" y="347" width="76" height="8" rx="3" fill="#6B7280" opacity="0.6"/>
+</svg>

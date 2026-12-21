@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Honda Wave 110i รถจักรยานยนต์ส่วนกลาง">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2f35"/>
+      <stop offset="1" stop-color="#1e2124"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D3D9E0"/>
+      <stop offset="0.55" stop-color="#9AA4AF"/>
+      <stop offset="1" stop-color="#5B636E"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#727C8A"/>
+      <stop offset="1" stop-color="#3D444D"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+
+  <circle cx="160" cy="130" r="72" fill="none" stroke="#3A3F46" stroke-width="1.5"/>
+  <circle cx="160" cy="130" r="44" fill="none" stroke="#3A3F46" stroke-width="1.5" opacity="0.6"/>
+  <circle cx="650" cy="122" r="44" fill="none" stroke="#3A3F46" stroke-width="1.5" opacity="0.6"/>
+
+  <ellipse cx="400" cy="432" rx="270" ry="18" fill="#000000" opacity="0.42"/>
+  <line x1="110" y1="434" x2="690" y2="434" stroke="#3A3F46" stroke-width="2"/>
+  <ellipse cx="380" cy="420" rx="150" ry="14" fill="#000000" opacity="0.4"/>
+
+  <!-- ล้อหน้า-หลัง -->
+  <g>
+    <circle cx="230" cy="370" r="62" fill="#131517"/>
+    <circle cx="230" cy="370" r="40" fill="none" stroke="#545B65" stroke-width="8"/>
+    <circle cx="230" cy="370" r="12" fill="#545B65"/>
+    <path d="M230 312 V340 M230 400 V428 M172 370 H200 M260 370 H288 M189 329 L209 349 M251 391 L271 411 M271 329 L251 349 M209 391 L189 411" stroke="#4B5563" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g>
+    <circle cx="586" cy="370" r="62" fill="#131517"/>
+    <circle cx="586" cy="370" r="40" fill="none" stroke="#545B65" stroke-width="8"/>
+    <circle cx="586" cy="370" r="12" fill="#545B65"/>
+    <path d="M586 312 V340 M586 400 V428 M528 370 H556 M616 370 H644 M545 329 L565 349 M607 391 L627 411 M627 329 L607 349 M565 391 L545 411" stroke="#4B5563" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- แขนสวิงหลัง + โช้ค -->
+  <path d="M372 358 L586 370" stroke="#4B5563" stroke-width="12" stroke-linecap="round"/>
+  <path d="M432 322 L522 356" stroke="#9CA3AF" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- เครื่องยนต์ -->
+  <path d="M322 322 C322 302 340 290 366 290 H436 C456 290 468 306 464 328 L456 362 C452 378 438 388 418 388 H356 C336 388 324 376 322 358 Z" fill="#525A65"/>
+  <path d="M340 314 H430 C442 314 448 322 446 334 H332 Z" fill="#7C8490" opacity="0.65"/>
+  <path d="M350 354 H438 M346 366 H432" stroke="#343A42" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- คอพวงมาลัย -->
+  <path d="M318 320 L252 232" stroke="#6E7681" stroke-width="16" stroke-linecap="round"/>
+  <!-- บังโคลนหน้า -->
+  <path d="M164 334 C182 296 244 276 292 302 L278 318 C244 300 198 314 182 342 Z" fill="url(#body)"/>
+  <!-- โช้คหน้า -->
+  <path d="M244 250 L208 356" stroke="#9CA3AF" stroke-width="9" stroke-linecap="round"/>
+  <path d="M266 252 L234 352" stroke="#7C8490" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- ไฟหน้า -->
+  <path d="M284 268 C298 240 334 226 364 234 C358 260 332 282 300 286 Z" fill="url(#body)"/>
+  <path d="M310 254 C322 241 340 236 354 238 C348 253 334 263 320 268 Z" fill="#F3F4F6"/>
+
+  <!-- แฮนเดิล -->
+  <path d="M270 220 L338 208" stroke="#9CA3AF" stroke-width="10" stroke-linecap="round"/>
+  <path d="M238 226 L286 216" stroke="#2E3237" stroke-width="14" stroke-linecap="round"/>
+  <path d="M314 206 L334 232" stroke="#4B5563" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- ถังน้ำมัน + แผ่นบังลม -->
+  <path d="M340 254 C362 234 416 230 452 242 C464 252 464 274 448 288 L392 312 C372 320 348 310 340 290 Z" fill="url(#body)"/>
+  <path d="M360 254 C382 242 418 240 442 248 C446 256 444 268 432 276 L390 294 C376 298 362 292 358 278 Z" fill="url(#accent)" opacity="0.7"/>
+  <path d="M446 264 L502 250 L510 270 L454 288 Z" fill="#3A4048"/>
+
+  <!-- เบาะนั่ง -->
+  <path d="M454 250 C496 240 560 240 608 252 C626 256 630 274 614 282 L488 292 C466 292 448 278 446 264 Z" fill="#282C31"/>
+  <path d="M464 254 C502 246 558 246 600 256" stroke="#6E7681" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+  <!-- บังโคลนหลัง + ไฟท้าย -->
+  <path d="M520 302 C544 278 614 276 652 308 L636 322 C610 298 558 300 538 320 Z" fill="url(#body)"/>
+  <path d="M612 294 L650 302 L642 318 L606 310 Z" fill="#E5E7EB" opacity="0.85"/>
+  <rect x="486" y="334" width="62" height="14" rx="7" fill="#454C55"/>
+  <rect x="330" y="394" width="76" height="22" rx="5" fill="#E5E7EB" opacity="0.92"/>
+  <rect x="342" y="401" width="52" height="8" rx="3" fill="#6B7280" opacity="0.6"/>
+</svg>

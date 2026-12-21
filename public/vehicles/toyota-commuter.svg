@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Toyota Commuter รถตู้ส่วนกลาง">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#30353B"/>
+      <stop offset="1" stop-color="#1C1E21"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EEF0F3"/>
+      <stop offset="0.5" stop-color="#CDD2D9"/>
+      <stop offset="1" stop-color="#8C939D"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B6675"/>
+      <stop offset="1" stop-color="#252A31"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+
+  <!-- จุดอ้างอิงพื้นหลัง -->
+  <circle cx="660" cy="118" r="74" fill="none" stroke="#3A3F46" stroke-width="1.5"/>
+  <circle cx="660" cy="118" r="44" fill="none" stroke="#3A3F46" stroke-width="1.5" opacity="0.6"/>
+
+  <!-- เงาและพื้น -->
+  <ellipse cx="410" cy="428" rx="318" ry="18" fill="#000000" opacity="0.42"/>
+  <line x1="70" y1="430" x2="730" y2="430" stroke="#3A3F46" stroke-width="2"/>
+
+  <!-- ตัวถังรถตู้ -->
+  <path d="M136 374 V250 C136 214 160 192 198 192 L548 186 C580 186 606 196 630 218 L696 282 C704 290 708 302 708 316 V346 C708 362 696 374 680 374 Z" fill="url(#body)"/>
+  <!-- แถบสะท้อนแสงด้านบน -->
+  <path d="M160 214 C176 199 196 196 222 196 L546 190 C574 190 596 199 616 216 L604 222 L214 226 Z" fill="#FFFFFF" opacity="0.35"/>
+  <!-- แถบตกแต่งด้านล่าง -->
+  <path d="M140 336 H706 V348 C706 362 696 374 680 374 H136 V336 Z" fill="#6B7280" opacity="0.45"/>
+  <rect x="136" y="300" width="572" height="4" fill="#7C8490" opacity="0.5"/>
+
+  <!-- หน้าต่างผู้โดยสาร -->
+  <rect x="166" y="226" width="102" height="60" rx="10" fill="url(#glass)"/>
+  <rect x="280" y="224" width="110" height="62" rx="10" fill="url(#glass)"/>
+  <rect x="402" y="222" width="110" height="64" rx="10" fill="url(#glass)"/>
+  <rect x="524" y="220" width="86" height="66" rx="10" fill="url(#glass)"/>
+  <path d="M626 220 L684 280 H626 Z" fill="url(#glass)"/>
+  <!-- ประกายกระจก -->
+  <path d="M178 232 L206 232 L182 280 L170 280 Z" fill="#FFFFFF" opacity="0.14"/>
+  <path d="M292 230 L322 230 L296 280 L282 280 Z" fill="#FFFFFF" opacity="0.12"/>
+  <path d="M414 228 L444 228 L418 280 L404 280 Z" fill="#FFFFFF" opacity="0.1"/>
+  <path d="M636 228 L668 266 L660 266 L634 238 Z" fill="#FFFFFF" opacity="0.14"/>
+
+  <!-- เส้นประตูและมือจับ -->
+  <path d="M272 212 V374 M396 208 V374 M516 206 V374" stroke="#7A828C" stroke-width="2" opacity="0.7"/>
+  <rect x="256" y="298" width="22" height="7" rx="3.5" fill="#3F454D"/>
+  <rect x="380" y="298" width="22" height="7" rx="3.5" fill="#3F454D"/>
+  <rect x="500" y="298" width="22" height="7" rx="3.5" fill="#3F454D"/>
+
+  <!-- ไฟหน้าและกันชน -->
+  <rect x="678" y="300" width="30" height="14" rx="5" fill="#F3F4F6"/>
+  <rect x="136" y="332" width="18" height="12" rx="4" fill="#9CA3AF"/>
+  <rect x="688" y="352" width="28" height="16" rx="5" fill="#4B5563"/>
+
+  <!-- ซุ้มล้อ -->
+  <circle cx="236" cy="380" r="62" fill="#1C1E21"/>
+  <circle cx="604" cy="380" r="62" fill="#1C1E21"/>
+  <!-- ล้อ -->
+  <g>
+    <circle cx="236" cy="380" r="50" fill="#131517"/>
+    <circle cx="236" cy="380" r="30" fill="#6E7681"/>
+    <circle cx="236" cy="380" r="12" fill="#2E3237"/>
+    <circle cx="236" cy="380" r="42" fill="none" stroke="#3A3F46" stroke-width="3"/>
+  </g>
+  <g>
+    <circle cx="604" cy="380" r="50" fill="#131517"/>
+    <circle cx="604" cy="380" r="30" fill="#6E7681"/>
+    <circle cx="604" cy="380" r="12" fill="#2E3237"/>
+    <circle cx="604" cy="380" r="42" fill="none" stroke="#3A3F46" stroke-width="3"/>
+  </g>
+
+  <!-- ป้ายทะเบียน -->
+  <rect x="318" y="346" width="96" height="22" rx="5" fill="#E5E7EB" opacity="0.9"/>
+  <rect x="330" y="353" width="72" height="8" rx="3" fill="#6B7280" opacity="0.6"/>
+</svg>

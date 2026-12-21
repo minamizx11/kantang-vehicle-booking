@@ -1,0 +1,146 @@
+// Prisma schema — KICE Vehicle Booking System
+// Database: PostgreSQL (Prisma ORM)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────── Enums: ผู้ใช้งาน ───────────────────────────
+/// สิทธิ์การเข้าถึงระบบ: USER = ผู้ใช้งานเว็บ, ADMIN = ผู้ดูแลระบบหลังบ้าน
+enum UserRole {
+  USER
+  ADMIN
+}
+
+/// กลุ่มผู้ใช้งาน: นักเรียน/นักศึกษา, ครู, ผู้เชี่ยวชาญ และผู้ดูแลระบบ
+enum UserType {
+  STUDENT
+  TEACHER
+  EXPERT
+  ADMIN
+}
+
+model Vehicle {
+  id                  String           @id @default(cuid())
+  code                String           @unique
+  name                String
+  brand               String
+  model               String
+  plateNumber         String
+  group               String // CAR | MOTORCYCLE
+  subType             String // VAN | SEDAN | PICKUP | SUV | UNDERBONE | SCOOTER
+  seats               Int?
+  transmission        String?
+  fuelType            String?
+  cc                  Int?
+  helmets             Int?
+  mileage             Int              @default(0)
+  status              String           @default("AVAILABLE") // AVAILABLE | IN_USE | MAINTENANCE
+  imageUrl            String?
+  note                String?
+  needDriverAvailable Boolean          @default(true)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  bookings        Booking[]
+  maintenanceLogs MaintenanceLog[]
+
+  @@index([group])
+  @@index([status])
+  @@index([brand])
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  fullName     String
+  phone        String   @default("")
+  email        String?
+  role         UserRole @default(USER)
+  userType     UserType @default(STUDENT)
+  isActive     Boolean  @default(true)
+
+  // ── ข้อมูลร่วม: แผนกวิชา/ฝ่าย ของนักเรียนและครู
+  department String @default("")
+
+  // ── ข้อมูลเฉพาะนักเรียน/นักศึกษา (STUDENT)
+  studentCode    String? // รหัสนักศึกษา
+  educationLevel String? // ปวช. | ปวส.
+
+  // ── ข้อมูลเฉพาะครู (TEACHER)
+  employeeCode String? // รหัสบุคลากร/ครู
+  position     String? // ตำแหน่ง
+
+  // ── ข้อมูลเฉพาะผู้เชี่ยวชาญ (EXPERT)
+  organization String? // หน่วยงาน/สังกัด
+  expertise    String? // ด้านความเชี่ยวชาญ
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@index([role])
+  @@index([userType])
+  @@index([isActive])
+  @@index([fullName])
+  @@index([department])
+  @@index([studentCode])
+  @@index([employeeCode])
+}
+
+model Booking {
+  id            String    @id @default(cuid())
+  bookingCode   String    @unique
+  vehicleId     String
+  userId        String?
+  /// Snapshot ประเภทผู้ใช้ ณ วันที่จอง (บันทึกอัตโนมัติจากบัญชีผู้ใช้)
+  userType      UserType?
+  requesterName String
+  department    String
+  phone         String
+  destination   String
+  purpose       String
+  needDriver    Boolean   @default(false)
+  startTime     DateTime
+  endTime       DateTime
+  status        String    @default("PENDING") // PENDING | APPROVED | IN_PROGRESS | COMPLETED | REJECTED | CANCELLED
+  adminNote     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([vehicleId, startTime, endTime])
+  @@index([status])
+  @@index([phone])
+  @@index([requesterName])
+  @@index([userId])
+  @@index([userType])
+  @@index([createdAt])
+}
+
+model MaintenanceLog {
+  id          String    @id @default(cuid())
+  vehicleId   String
+  issueTitle  String
+  description String
+  cost        Float?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  isResolved  Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+
+  @@index([vehicleId])
+  @@index([isResolved])
+}

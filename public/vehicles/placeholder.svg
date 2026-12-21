@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="ภาพรถเริ่มต้น">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#30353B"/>
+      <stop offset="1" stop-color="#1C1E21"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+
+  <circle cx="676" cy="112" r="74" fill="none" stroke="#3A3F46" stroke-width="1.5"/>
+  <circle cx="676" cy="112" r="44" fill="none" stroke="#3A3F46" stroke-width="1.5" opacity="0.6"/>
+
+  <ellipse cx="400" cy="418" rx="300" ry="18" fill="#000000" opacity="0.4"/>
+  <line x1="80" y1="420" x2="720" y2="420" stroke="#3A3F46" stroke-width="2"/>
+
+  <!-- เงารถสัญลักษณ์ -->
+  <path d="M104 370 V330 C104 318 114 308 130 304 L214 292 L286 214 C302 196 326 186 354 186 H462 C492 186 514 196 534 214 L604 290 L668 304 C686 308 696 318 696 332 V354 C696 364 688 370 678 370 Z" fill="#3A3F46"/>
+  <path d="M300 206 C314 196 332 194 356 194 H460 C484 194 502 202 516 216 L558 272 H286 Z" fill="#25282C"/>
+  <path d="M314 214 C326 206 340 204 356 204 H452 C470 204 484 210 496 220 L538 266 H300 Z" fill="#4B5563" opacity="0.55"/>
+
+  <!-- ล้อ -->
+  <circle cx="240" cy="372" r="54" fill="#1C1E21"/>
+  <circle cx="240" cy="372" r="32" fill="#525A65"/>
+  <circle cx="240" cy="372" r="12" fill="#25282C"/>
+  <circle cx="590" cy="372" r="54" fill="#1C1E21"/>
+  <circle cx="590" cy="372" r="32" fill="#525A65"/>
+  <circle cx="590" cy="372" r="12" fill="#25282C"/>
+
+  <rect x="344" y="340" width="100" height="22" rx="5" fill="#6E7681" opacity="0.7"/>
+  <rect x="356" y="347" width="76" height="8" rx="3" fill="#3A3F46"/>
+
+  <!-- ข้อความ -->
+  <text x="400" y="470" text-anchor="middle" font-family="'IBM Plex Sans Thai','Inter',sans-serif" font-size="16" fill="#6E7681" letter-spacing="2">
+    KICE VEHICLE
+  </text>
+</svg>

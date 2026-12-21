@@ -1,0 +1,559 @@
+'use client';
+
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  AlertCircle,
+  Building2,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Info,
+  MapPin,
+  Phone,
+  UserRound,
+  UsersRound,
+} from 'lucide-react';
+import { Button, buttonStyles } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/Modal';
+import { BookingStatusBadge, VehicleStatusBadge, toneStyle } from '@/components/ui/StatusBadge';
+import { UserTypeBadge } from '@/components/ui/UserTypeBadge';
+import {
+  BOOKING_STATUS_CONFIG,
+  VEHICLE_STATUS_CONFIG,
+} from '@/lib/status-config';
+import {
+  bangkokLocalInputToISO,
+  defaultBookingStart,
+  formatDateTimeRange,
+  formatDuration,
+  toBangkokLocalInput,
+} from '@/lib/date';
+import type { BookingContact, BookingView, VehicleView } from '@/lib/types';
+import { cn } from '@/lib/utils';
+
+interface BookingModalProps {
+  open: boolean;
+  onClose: () => void;
+  vehicle: VehicleView;
+  /** ข้อมูลบัญชีที่ล็อกอินอยู่ สำหรับ Auto-fill ฟอร์มจองรถ */
+  contact?: BookingContact | null;
+}
+
+interface FormState {
+  requesterName: string;
+  department: string;
+  phone: string;
+  destination: string;
+  purpose: string;
+  needDriver: boolean;
+  startLocal: string;
+  endLocal: string;
+}
+
+const EMPTY_FORM: FormState = {
+  requesterName: '',
+  department: '',
+  phone: '',
+  destination: '',
+  purpose: '',
+  needDriver: false,
+  startLocal: '',
+  endLocal: '',
+};
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return <p className="mt-1.5 text-xs leading-relaxed text-[#F87171]">{message}</p>;
+}
+
+export function BookingModal({ open, onClose, vehicle, contact }: BookingModalProps) {
+  const router = useRouter();
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<BookingView | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const start = defaultBookingStart();
+    const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+    setForm({
+      ...EMPTY_FORM,
+      requesterName: contact?.fullName ?? '',
+      department: contact?.department ?? '',
+      phone: contact?.phone ?? '',
+      startLocal: toBangkokLocalInput(start),
+      endLocal: toBangkokLocalInput(end),
+    });
+    setErrors({});
+    setSubmitError(null);
+    setSubmitting(false);
+    setResult(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, vehicle.id]);
+
+  const errorTone = BOOKING_STATUS_CONFIG.REJECTED;
+  const isMoto = vehicle.group === 'MOTORCYCLE';
+
+  const durationLabel = useMemo(() => {
+    const startISO = bangkokLocalInputToISO(form.startLocal);
+    const endISO = bangkokLocalInputToISO(form.endLocal);
+    if (!startISO || !endISO) return null;
+    const start = new Date(startISO).getTime();
+    const end = new Date(endISO).getTime();
+    if (end <= start) return null;
+    return formatDuration(startISO, endISO);
+  }, [form.startLocal, form.endLocal]);
+
+  function updateField<K extends keyof FormState>(key: K, value: FormState[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    if (submitError) setSubmitError(null);
+  }
+
+  function validate(): Record<string, string> {
+    const next: Record<string, string> = {};
+    if (form.requesterName.trim().length < 2) next.requesterName = 'กรุณาระบุชื่อผู้ขอใช้';
+    if (form.department.trim().length < 2) next.department = 'กรุณาระบุแผนกหรือฝ่าย';
+    const phoneDigits = form.phone.replace(/\D/g, '');
+    if (!/^[0-9+\-\s]{9,15}$/.test(form.phone.trim()) || phoneDigits.length < 9) {
+      next.phone = 'กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง (9–10 หลัก)';
+    }
+    if (form.destination.trim().length < 2) next.destination = 'กรุณาระบุจุดหมายปลายทาง';
+    if (form.purpose.trim().length < 2) next.purpose = 'กรุณาระบุวัตถุประสงค์การใช้งาน';
+
+    const startISO = bangkokLocalInputToISO(form.startLocal);
+    const endISO = bangkokLocalInputToISO(form.endLocal);
+    if (!startISO) next.startLocal = 'กรุณาเลือกวันและเวลาเริ่มต้น';
+    if (!endISO) next.endLocal = 'กรุณาเลือกวันและเวลาสิ้นสุด';
+    if (startISO && endISO) {
+      const start = new Date(startISO).getTime();
+      const end = new Date(endISO).getTime();
+      if (end <= start) next.endLocal = 'วันและเวลาสิ้นสุดต้องมากกว่าเวลาเริ่มต้น';
+      else if (start < Date.now() - 5 * 60 * 1000) next.startLocal = 'ไม่สามารถจองย้อนหลังได้';
+    }
+    return next;
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+
+    const clientErrors = validate();
+    if (Object.keys(clientErrors).length > 0) {
+      setErrors(clientErrors);
+      setSubmitError('กรุณาตรวจสอบข้อมูลในช่องที่ไฮไลต์ก่อนส่งคำขอ');
+      return;
+    }
+
+    const startISO = bangkokLocalInputToISO(form.startLocal);
+    const endISO = bangkokLocalInputToISO(form.endLocal);
+    if (!startISO || !endISO) return;
+
+    setSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const response = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          vehicleId: vehicle.id,
+          requesterName: form.requesterName.trim(),
+          department: form.department.trim(),
+          phone: form.phone.trim(),
+          destination: form.destination.trim(),
+          purpose: form.purpose.trim(),
+          needDriver: isMoto ? false : form.needDriver,
+          startTime: startISO,
+          endTime: endISO,
+        }),
+      });
+      const data = (await response.json().catch(() => null)) as
+        | { booking?: BookingView; error?: string; fieldErrors?: Record<string, string[]> }
+        | null;
+
+      if (!response.ok || !data?.booking) {
+        if (data?.fieldErrors) {
+          const mapped: Record<string, string> = {};
+          for (const [key, messages] of Object.entries(data.fieldErrors)) {
+            if (messages?.[0]) mapped[key] = messages[0];
+          }
+          setErrors(mapped);
+        }
+        setSubmitError(data?.error ?? 'ไม่สามารถส่งคำขอจองได้ กรุณาลองใหม่อีกครั้ง');
+        return;
+      }
+
+      setResult(data.booking);
+      router.refresh();
+    } catch {
+      setSubmitError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const footer = result ? (
+    <>
+      <Button variant="outline" onClick={onClose}>
+        ปิด
+      </Button>
+      <Link
+        href={`/bookings?q=${encodeURIComponent(result.bookingCode)}`}
+        className={buttonStyles({ variant: 'primary', className: 'w-full sm:w-auto' })}
+      >
+        ตรวจสอบสถานะการจอง
+      </Link>
+    </>
+  ) : (
+    <>
+      <Button variant="outline" onClick={onClose} disabled={submitting}>
+        ยกเลิก
+      </Button>
+      <Button type="submit" form="booking-form" loading={submitting}>
+        {submitting ? 'กำลังตรวจสอบเวลาว่าง...' : 'ส่งคำขอจองรถ'}
+      </Button>
+    </>
+  );
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={result ? 'ส่งคำขอจองเรียบร้อยแล้ว' : 'จองรถ'}
+      description={
+        result
+          ? 'คำขอของคุณถูกบันทึกเข้าระบบแล้ว กรุณาติดตามสถานะการอนุมัติ'
+          : 'กรอกข้อมูลการใช้งาน ระบบจะตรวจสอบเวลาชนกันกับรายการจองอื่นให้อัตโนมัติ'
+      }
+      size="lg"
+      preventClose={submitting}
+      footer={footer}
+    >
+      {result ? (
+        <div className="space-y-5">
+          <div className="flex flex-col items-center rounded-2xl border border-matte-border bg-matte-elevated px-4 py-6 text-center">
+            <span
+              className="flex h-14 w-14 items-center justify-center rounded-full border"
+              style={toneStyle(VEHICLE_STATUS_CONFIG.AVAILABLE)}
+            >
+              <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+            </span>
+            <p className="mt-4 text-sm leading-relaxed text-matte-text-secondary">รหัสการจองของคุณ</p>
+            <p className="mt-1 font-inter text-2xl font-semibold tabular-nums tracking-wide text-matte-text-primary sm:text-3xl">
+              {result.bookingCode}
+            </p>
+            <div className="mt-3">
+              <BookingStatusBadge status={result.status} size="md" />
+            </div>
+            <p className="mt-3 max-w-md text-xs leading-relaxed text-matte-text-muted">
+              {BOOKING_STATUS_CONFIG[result.status].description} — โปรดเก็บรหัสการจองไว้สำหรับตรวจสอบสถานะ
+              หรือยกเลิกคำขอ
+            </p>
+          </div>
+
+          <dl className="grid gap-3 rounded-2xl border border-matte-border bg-matte-canvas/50 p-4 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-xs text-matte-text-muted">รถที่จอง</dt>
+              <dd className="mt-1 font-medium leading-normal text-matte-text-primary">
+                {vehicle.name}
+                <span className="ml-2 text-xs font-normal tabular-nums text-matte-text-secondary">
+                  {vehicle.plateNumber}
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-matte-text-muted">ช่วงเวลาที่ขอใช้</dt>
+              <dd className="mt-1 font-medium leading-normal tabular-nums text-matte-text-primary">
+                {formatDateTimeRange(result.startTime, result.endTime)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-matte-text-muted">จุดหมายปลายทาง</dt>
+              <dd className="mt-1 leading-normal text-matte-text-primary">{result.destination}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-matte-text-muted">พนักงานขับรถ</dt>
+              <dd className="mt-1 leading-normal text-matte-text-primary">
+                {result.needDriver ? 'ต้องการพนักงานขับรถ' : 'ผู้ขอใช้ขับเอง'}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      ) : (
+        <form id="booking-form" onSubmit={handleSubmit} noValidate className="space-y-5">
+          {/* สรุปรถที่เลือก */}
+          <div className="flex items-center gap-3 rounded-2xl border border-matte-border bg-matte-canvas/60 p-3">
+            <div className="h-[72px] w-[104px] shrink-0 overflow-hidden rounded-xl border border-matte-border bg-matte-elevated">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={vehicle.imageUrl || '/vehicles/placeholder.svg'}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-medium uppercase tracking-[0.12em] leading-normal text-matte-text-muted">
+                {vehicle.brand} · {vehicle.group === 'MOTORCYCLE' ? 'รถมอเตอร์ไซค์' : 'รถยนต์'}
+              </p>
+              <p className="mt-1 truncate text-[15px] font-semibold leading-normal text-matte-text-primary">
+                {vehicle.name}
+              </p>
+              <span className="mt-1.5 inline-flex items-center rounded-lg border border-matte-border bg-matte-elevated px-2.5 py-1 text-xs font-medium leading-normal tabular-nums text-matte-text-primary">
+                {vehicle.plateNumber}
+              </span>
+            </div>
+            <VehicleStatusBadge status={vehicle.status} className="hidden shrink-0 sm:inline-flex" />
+          </div>
+
+          {submitError ? (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-sm leading-relaxed"
+              style={toneStyle(errorTone)}
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <p className="min-w-0">{submitError}</p>
+            </div>
+          ) : null}
+
+          <fieldset className="space-y-4">
+            <legend className="flex items-center gap-2.5 text-sm font-semibold leading-normal text-matte-text-primary">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-matte-border bg-matte-elevated font-inter text-[11px] font-semibold tabular-nums text-matte-text-secondary">
+                01
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <CalendarDays className="h-4 w-4 text-matte-text-secondary" aria-hidden="true" />
+                ช่วงเวลาที่ต้องการใช้รถ
+              </span>
+            </legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="booking-start" className="label-base">
+                  วันและเวลาเริ่มต้น <span className="text-[#F87171]">*</span>
+                </label>
+                <input
+                  id="booking-start"
+                  type="datetime-local"
+                  value={form.startLocal}
+                  onChange={(event) => updateField('startLocal', event.target.value)}
+                  className={cn('input-base tabular-nums', errors.startLocal && 'border-[#EF4444]')}
+                  aria-invalid={Boolean(errors.startLocal)}
+                />
+                <FieldError message={errors.startLocal} />
+              </div>
+              <div>
+                <label htmlFor="booking-end" className="label-base">
+                  วันและเวลาสิ้นสุด <span className="text-[#F87171]">*</span>
+                </label>
+                <input
+                  id="booking-end"
+                  type="datetime-local"
+                  value={form.endLocal}
+                  min={form.startLocal || undefined}
+                  onChange={(event) => updateField('endLocal', event.target.value)}
+                  className={cn('input-base tabular-nums', errors.endLocal && 'border-[#EF4444]')}
+                  aria-invalid={Boolean(errors.endLocal)}
+                />
+                <FieldError message={errors.endLocal} />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs leading-relaxed text-matte-text-muted">
+              {durationLabel ? (
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-matte-border bg-matte-elevated px-2.5 py-1.5 text-matte-text-secondary">
+                  <Clock3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  ระยะเวลาโดยประมาณ
+                  <span className="font-inter font-semibold tabular-nums text-matte-text-primary">{durationLabel}</span>
+                </span>
+              ) : null}
+              <span>จองล่วงหน้าได้ครั้งละไม่เกิน 7 วัน</span>
+            </div>
+          </fieldset>
+
+          <div className="h-px bg-matte-border" aria-hidden="true" />
+
+          <fieldset className="space-y-4">
+            <legend className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm font-semibold leading-normal text-matte-text-primary">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-matte-border bg-matte-elevated font-inter text-[11px] font-semibold tabular-nums text-matte-text-secondary">
+                02
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <UserRound className="h-4 w-4 text-matte-text-secondary" aria-hidden="true" />
+                ข้อมูลผู้ขอใช้รถ
+              </span>
+              {contact ? (
+                <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px] font-normal leading-normal text-matte-text-muted">
+                  <UserTypeBadge userType={contact.userType} />
+                  (เติมจากบัญชีที่เข้าสู่ระบบให้อัตโนมัติ)
+                </span>
+              ) : null}
+            </legend>
+            {contact ? (
+              <p className="rounded-xl border border-matte-border bg-matte-canvas/50 px-3.5 py-2.5 text-xs leading-relaxed text-matte-text-secondary">
+                ผู้ขอใช้: <span className="font-medium text-matte-text-primary">{contact.fullName}</span>
+                {' · '}แผนก/สังกัด: <span className="text-matte-text-primary">{contact.department || 'ไม่ระบุ'}</span>
+                {' · '}โทร.{' '}
+                <span className="tabular-nums text-matte-text-primary">{contact.phone || 'ไม่ระบุ'}</span>
+              </p>
+            ) : null}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="booking-name" className="label-base">
+                  ชื่อ-นามสกุลผู้ขอใช้ <span className="text-[#F87171]">*</span>
+                </label>
+                <input
+                  id="booking-name"
+                  type="text"
+                  value={form.requesterName}
+                  onChange={(event) => updateField('requesterName', event.target.value)}
+                  placeholder="เช่น นายสมชาย ใจดี"
+                  autoComplete="name"
+                  maxLength={100}
+                  className={cn('input-base', errors.requesterName && 'border-[#EF4444]')}
+                  aria-invalid={Boolean(errors.requesterName)}
+                />
+                <FieldError message={errors.requesterName} />
+              </div>
+              <div>
+                <label htmlFor="booking-department" className="label-base">
+                  แผนก / สังกัด <span className="text-[#F87171]">*</span>
+                </label>
+                <div className="relative">
+                  <Building2
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-matte-text-muted"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="booking-department"
+                    type="text"
+                    value={form.department}
+                    onChange={(event) => updateField('department', event.target.value)}
+                    placeholder="เช่น ฝ่ายวิชาการ"
+                    maxLength={100}
+                    className={cn('input-base pl-10', errors.department && 'border-[#EF4444]')}
+                    aria-invalid={Boolean(errors.department)}
+                  />
+                </div>
+                <FieldError message={errors.department} />
+              </div>
+              <div>
+                <label htmlFor="booking-phone" className="label-base">
+                  เบอร์โทรศัพท์ติดต่อ <span className="text-[#F87171]">*</span>
+                </label>
+                <div className="relative">
+                  <Phone
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-matte-text-muted"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="booking-phone"
+                    type="tel"
+                    inputMode="tel"
+                    value={form.phone}
+                    onChange={(event) => updateField('phone', event.target.value)}
+                    placeholder="เช่น 0812345678"
+                    autoComplete="tel"
+                    maxLength={15}
+                    className={cn('input-base pl-10 tabular-nums', errors.phone && 'border-[#EF4444]')}
+                    aria-invalid={Boolean(errors.phone)}
+                  />
+                </div>
+                <FieldError message={errors.phone} />
+              </div>
+              <div>
+                <label htmlFor="booking-destination" className="label-base">
+                  จุดหมายปลายทาง <span className="text-[#F87171]">*</span>
+                </label>
+                <div className="relative">
+                  <MapPin
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-matte-text-muted"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="booking-destination"
+                    type="text"
+                    value={form.destination}
+                    onChange={(event) => updateField('destination', event.target.value)}
+                    placeholder="เช่น วิทยาลัยการอาชีพตรัง"
+                    maxLength={200}
+                    className={cn('input-base pl-10', errors.destination && 'border-[#EF4444]')}
+                    aria-invalid={Boolean(errors.destination)}
+                  />
+                </div>
+                <FieldError message={errors.destination} />
+              </div>
+              <div className="sm:col-span-2">
+                <label htmlFor="booking-purpose" className="label-base">
+                  วัตถุประสงค์การใช้งาน <span className="text-[#F87171]">*</span>
+                </label>
+                <textarea
+                  id="booking-purpose"
+                  value={form.purpose}
+                  onChange={(event) => updateField('purpose', event.target.value)}
+                  placeholder="ระบุภารกิจ เช่น นำนักเรียนร่วมแข่งขันทักษะวิชาชีพ"
+                  maxLength={300}
+                  rows={3}
+                  className={cn('input-base resize-y', errors.purpose && 'border-[#EF4444]')}
+                  aria-invalid={Boolean(errors.purpose)}
+                />
+                <FieldError message={errors.purpose} />
+              </div>
+            </div>
+          </fieldset>
+
+          <div>
+            <p className="mb-2.5 flex items-center gap-2.5 text-sm font-semibold leading-normal text-matte-text-primary">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-matte-border bg-matte-elevated font-inter text-[11px] font-semibold tabular-nums text-matte-text-secondary">
+                03
+              </span>
+              ตัวเลือกเพิ่มเติม
+            </p>
+            <label
+              htmlFor="booking-need-driver"
+              className={cn(
+                'flex items-start gap-3 rounded-xl border border-matte-border bg-matte-elevated p-3.5 transition-colors',
+                isMoto || !vehicle.needDriverAvailable ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:border-matte-border-hover',
+              )}
+            >
+              <input
+                id="booking-need-driver"
+                type="checkbox"
+                checked={isMoto ? false : form.needDriver}
+                disabled={isMoto || !vehicle.needDriverAvailable}
+                onChange={(event) => updateField('needDriver', event.target.checked)}
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-matte-border bg-matte-canvas accent-[#D1D5DB]"
+              />
+              <span className="min-w-0">
+                <span className="flex items-center gap-2 text-sm font-medium leading-normal text-matte-text-primary">
+                  <UsersRound className="h-4 w-4 text-matte-text-secondary" aria-hidden="true" />
+                  ต้องการพนักงานขับรถ
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-matte-text-secondary">
+                  {isMoto || !vehicle.needDriverAvailable
+                    ? 'รถประเภทนี้ไม่มีบริการพนักงานขับรถ ผู้ขอใช้ต้องรับรถและขับเอง'
+                    : 'เจ้าหน้าที่จะจัดสรรพนักงานขับรถให้ตามความเหมาะสมของภารกิจ'}
+                </span>
+              </span>
+            </label>
+            <FieldError message={errors.needDriver} />
+          </div>
+
+          <p className="flex items-start gap-2 rounded-xl border border-matte-border bg-matte-canvas/50 px-3.5 py-3 text-xs leading-relaxed text-matte-text-secondary">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-matte-text-muted" aria-hidden="true" />
+            คำขอที่ส่งเข้ามาจะอยู่ในสถานะ “รออนุมัติ” และกันช่วงเวลาไว้ไม่ให้ผู้อื่นจองทับ
+            จนกว่าเจ้าหน้าที่จะอนุมัติหรือปฏิเสธ
+          </p>
+        </form>
+      )}
+    </Modal>
+  );
+}

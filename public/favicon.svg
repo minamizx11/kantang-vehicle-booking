@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E3237"/>
+      <stop offset="1" stop-color="#1C1E21"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F3F4F6"/>
+      <stop offset="1" stop-color="#9CA3AF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#3A3F46" stroke-width="1.5"/>
+  <!-- รถตู้ -->
+  <path d="M12 42 V29 C12 25 14 23 18 22.5 L42 21 C45 21 47.5 22 50 24.5 L53 29 C54 30 54.5 31.5 54.5 33 V39 C54.5 41 53 42 51 42 Z" fill="url(#body)"/>
+  <rect x="17.5" y="25.5" width="8.5" height="7" rx="1.5" fill="#2E3237"/>
+  <rect x="28.5" y="25.2" width="9" height="7.3" rx="1.5" fill="#2E3237"/>
+  <rect x="40" y="24.8" width="6.5" height="7.7" rx="1.5" fill="#2E3237"/>
+  <path d="M49 25.5 L53 30 H49 Z" fill="#2E3237"/>
+  <circle cx="21" cy="43" r="6.5" fill="#131517"/>
+  <circle cx="21" cy="43" r="3.2" fill="#6E7681"/>
+  <circle cx="46" cy="43" r="6.5" fill="#131517"/>
+  <circle cx="46" cy="43" r="3.2" fill="#6E7681"/>
+</svg>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Toyota Hilux Revo รถกระบะส่วนกลาง">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2F353C"/>
+      <stop offset="1" stop-color="#1B1D20"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D7DCE2"/>
+      <stop offset="0.5" stop-color="#A6AEB8"/>
+      <stop offset="1" stop-color="#6A727C"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5A6573"/>
+      <stop offset="1" stop-color="#22272D"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+
+  <circle cx="650" cy="120" r="72" fill="none" stroke="#3A3F46" stroke-width="1.5"/>
+  <circle cx="650" cy="120" r="42" fill="none" stroke="#3A3F46" stroke-width="1.5" opacity="0.6"/>
+
+  <ellipse cx="400" cy="426" rx="330" ry="18" fill="#000000" opacity="0.42"/>
+  <line x1="60" y1="428" x2="740" y2="428" stroke="#3A3F46" stroke-width="2"/>
+
+  <!-- กระบะหลัง -->
+  <path d="M104 372 V292 C104 284 110 278 118 278 H342 V372 Z" fill="url(#body)"/>
+  <path d="M118 292 H332 V306 H118 Z" fill="#4B5563" opacity="0.55"/>
+  <path d="M104 292 H338" stroke="#7C8490" stroke-width="2" opacity="0.6"/>
+
+  <!-- ห้องโดยสาร -->
+  <path d="M318 282 L352 196 C360 180 376 172 396 172 H498 C520 172 536 180 548 196 L612 280 L620 300 V372 H318 Z" fill="url(#body)"/>
+  <!-- ฝากระโปรงหน้า -->
+  <path d="M606 278 L640 268 L700 300 C708 306 712 316 712 326 V350 C712 364 702 374 688 374 H606 Z" fill="url(#body)"/>
+  <path d="M366 190 C378 180 390 178 404 178 H496 C514 178 526 184 536 196 L556 228 H350 Z" fill="#FFFFFF" opacity="0.3"/>
+
+  <!-- กระจกห้องโดยสาร -->
+  <path d="M372 200 C380 190 390 188 404 188 H444 V250 H346 Z" fill="url(#glass)"/>
+  <path d="M456 188 H492 C508 188 520 194 528 204 L552 250 H456 Z" fill="url(#glass)"/>
+  <!-- กระจกบังลม -->
+  <path d="M566 196 L604 268 H566 Z" fill="url(#glass)" opacity="0"/>
+  <path d="M380 204 L408 196 L382 244 L360 246 Z" fill="#FFFFFF" opacity="0.12"/>
+  <path d="M466 194 L494 196 L502 244 L468 244 Z" fill="#FFFFFF" opacity="0.08"/>
+
+  <!-- ประตูและมือจับ -->
+  <path d="M450 186 V372 M566 200 L594 280 V372" stroke="#6B7480" stroke-width="2" opacity="0.75"/>
+  <rect x="428" y="288" width="24" height="7" rx="3.5" fill="#333941"/>
+  <rect x="590" y="288" width="24" height="7" rx="3.5" fill="#333941"/>
+
+  <!-- ซุ้มล้อหลัง (กระบะยกสูง) -->
+  <path d="M104 372 V340 C104 336 108 332 112 332 H216 C222 332 226 336 226 344 V372 Z" fill="#1B1D20"/>
+  <path d="M172 372 C172 342 192 326 224 326 C256 326 276 342 276 372 Z" fill="#1B1D20"/>
+  <!-- กันชนหน้า -->
+  <path d="M688 348 H716 V362 C716 370 710 374 702 374 H688 Z" fill="#3F454D"/>
+  <rect x="678" y="296" width="34" height="16" rx="6" fill="#F3F4F6"/>
+
+  <!-- ซุ้มล้อ -->
+  <circle cx="228" cy="380" r="62" fill="#1B1D20"/>
+  <circle cx="594" cy="380" r="62" fill="#1B1D20"/>
+  <g>
+    <circle cx="228" cy="380" r="51" fill="#131517"/>
+    <circle cx="228" cy="380" r="32" fill="#6E7681"/>
+    <circle cx="228" cy="380" r="12" fill="#2E3237"/>
+    <circle cx="228" cy="380" r="43" fill="none" stroke="#3A3F46" stroke-width="3"/>
+  </g>
+  <g>
+    <circle cx="594" cy="380" r="51" fill="#131517"/>
+    <circle cx="594" cy="380" r="32" fill="#6E7681"/>
+    <circle cx="594" cy="380" r="12" fill="#2E3237"/>
+    <circle cx="594" cy="380" r="43" fill="none" stroke="#3A3F46" stroke-width="3"/>
+  </g>
+
+  <!-- มือจับกระบะและป้ายทะเบียน -->
+  <rect x="150" y="300" width="34" height="8" rx="4" fill="#3F454D"/>
+  <rect x="476" y="344" width="96" height="22" rx="5" fill="#E5E7EB" opacity="0.9"/>
+  <rect x="488" y="351" width="72" height="8" rx="3" fill="#6B7280" opacity="0.6"/>
+</svg>

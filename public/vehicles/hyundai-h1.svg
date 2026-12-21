@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Hyundai H-1 รถตู้ส่วนกลาง">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C3238"/>
+      <stop offset="1" stop-color="#1B1D20"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#C9D0D8"/>
+      <stop offset="0.5" stop-color="#98A1AC"/>
+      <stop offset="1" stop-color="#5F6771"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#56616F"/>
+      <stop offset="1" stop-color="#20252B"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <rect width="800" height="500" fill="url(#grid)"/>
+
+  <circle cx="140" cy="120" r="70" fill="none" stroke="#3A3F46" stroke-width="1.5"/>
+  <circle cx="140" cy="120" r="42" fill="none" stroke="#3A3F46" stroke-width="1.5" opacity="0.6"/>
+
+  <ellipse cx="400" cy="428" rx="322" ry="18" fill="#000000" opacity="0.42"/>
+  <line x1="70" y1="430" x2="730" y2="430" stroke="#3A3F46" stroke-width="2"/>
+
+  <!-- ตัวถัง H-1 โปรไฟล์ลู่ลม -->
+  <path d="M112 374 V268 C112 232 132 204 172 196 L474 172 C520 168 554 180 588 204 L678 268 C696 280 704 296 704 318 V348 C704 362 694 374 680 374 Z" fill="url(#body)"/>
+  <path d="M140 226 C160 206 186 200 222 197 L470 176 C512 172 544 182 574 204 L556 212 L200 232 Z" fill="#FFFFFF" opacity="0.3"/>
+  <path d="M116 338 H702 V350 C702 362 694 374 680 374 H112 Z" fill="#4B5563" opacity="0.5"/>
+  <rect x="112" y="308" width="590" height="4" fill="#7C8490" opacity="0.45"/>
+
+  <!-- หน้าต่างบานข้าง -->
+  <path d="M146 236 L248 228 V292 H146 Z" fill="url(#glass)"/>
+  <rect x="260" y="226" width="108" height="66" rx="8" fill="url(#glass)"/>
+  <rect x="380" y="222" width="108" height="70" rx="8" fill="url(#glass)"/>
+  <path d="M500 220 H592 L614 292 H500 Z" fill="url(#glass)"/>
+  <!-- กระจกบังลมหน้า -->
+  <path d="M618 214 L672 266 H618 Z" fill="url(#glass)"/>
+  <path d="M158 240 L184 238 L168 288 L152 288 Z" fill="#FFFFFF" opacity="0.13"/>
+  <path d="M272 232 L300 230 L282 288 L266 288 Z" fill="#FFFFFF" opacity="0.11"/>
+  <path d="M394 228 L422 226 L404 288 L388 288 Z" fill="#FFFFFF" opacity="0.1"/>
+  <path d="M626 220 L660 260 L652 260 L624 230 Z" fill="#FFFFFF" opacity="0.14"/>
+
+  <!-- เส้นประตูและมือจับ -->
+  <path d="M252 220 V374 M372 212 V374 M492 206 V374" stroke="#6B7480" stroke-width="2" opacity="0.75"/>
+  <rect x="234" y="302" width="22" height="7" rx="3.5" fill="#333941"/>
+  <rect x="354" y="302" width="22" height="7" rx="3.5" fill="#333941"/>
+  <rect x="474" y="302" width="22" height="7" rx="3.5" fill="#333941"/>
+
+  <!-- ไฟหน้า / กันชน -->
+  <path d="M676 300 L704 304 V320 H676 Z" fill="#F3F4F6"/>
+  <rect x="666" y="350" width="40" height="18" rx="6" fill="#3F454D"/>
+  <rect x="112" y="340" width="16" height="14" rx="4" fill="#9CA3AF"/>
+
+  <!-- ซุ้มล้อและล้อ -->
+  <circle cx="222" cy="380" r="62" fill="#1B1D20"/>
+  <circle cx="596" cy="380" r="62" fill="#1B1D20"/>
+  <g>
+    <circle cx="222" cy="380" r="50" fill="#131517"/>
+    <circle cx="222" cy="380" r="31" fill="#6E7681"/>
+    <circle cx="222" cy="380" r="12" fill="#2E3237"/>
+    <circle cx="222" cy="380" r="42" fill="none" stroke="#3A3F46" stroke-width="3"/>
+  </g>
+  <g>
+    <circle cx="596" cy="380" r="50" fill="#131517"/>
+    <circle cx="596" cy="380" r="31" fill="#6E7681"/>
+    <circle cx="596" cy="380" r="12" fill="#2E3237"/>
+    <circle cx="596" cy="380" r="42" fill="none" stroke="#3A3F46" stroke-width="3"/>
+  </g>
+
+  <rect x="316" y="346" width="96" height="22" rx="5" fill="#E5E7EB" opacity="0.9"/>
+  <rect x="328" y="353" width="72" height="8" rx="3" fill="#6B7280" opacity="0.6"/>
+</svg>
