@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { LucideIcon } from 'lucide-react';
 import {
+  BarChart3,
   Bike,
   BusFront,
   CarFront,
@@ -13,7 +14,10 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  QrCode,
+  Settings,
   ShieldCheck,
+  UserCheck,
   UsersRound,
   Wrench,
   X,
@@ -35,7 +39,15 @@ interface NavItem {
 const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
   {
     label: 'ภาพรวม',
-    items: [{ href: '/admin', label: 'แดชบอร์ดภาพรวม', icon: LayoutDashboard, exact: true }],
+    items: [
+      { href: '/admin', label: 'แดชบอร์ดภาพรวม', icon: LayoutDashboard, exact: true },
+      {
+        href: '/admin/analytics',
+        label: 'สถิติและรายงาน',
+        hint: 'กราฟการใช้งานและค่าใช้จ่าย',
+        icon: BarChart3,
+      },
+    ],
   },
   {
     label: 'จัดการยานพาหนะ',
@@ -51,6 +63,18 @@ const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
         label: 'จัดการรถมอเตอร์ไซค์',
         hint: 'Honda Wave และอื่น ๆ',
         icon: Bike,
+      },
+      {
+        href: '/admin/vehicles/qr',
+        label: 'ป้าย QR ประจำรถ',
+        hint: 'ติดกระจกรถ / พวงกุญแจ',
+        icon: QrCode,
+      },
+      {
+        href: '/admin/drivers',
+        label: 'พนักงานขับรถ',
+        hint: 'มอบหมายคิวและใบขับขี่',
+        icon: UserCheck,
       },
     ],
   },
@@ -78,6 +102,12 @@ const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
         href: '/admin/maintenance',
         label: 'บันทึกการซ่อมแซม',
         icon: Wrench,
+      },
+      {
+        href: '/admin/settings',
+        label: 'ตั้งค่าระบบ',
+        hint: 'กฎการจองและ LINE',
+        icon: Settings,
       },
     ],
   },
@@ -273,7 +303,7 @@ export function AdminShell({
       {/* Sidebar เดสก์ท็อป + Drawer มือถือ */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-[260px] border-r border-[#454C56] bg-matte-surface transition-transform duration-200 ease-out lg:translate-x-0',
+          'no-print fixed inset-y-0 left-0 z-50 w-[260px] border-r border-[#454C56] bg-matte-surface transition-transform duration-200 ease-out lg:translate-x-0',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
         )}
         aria-label="แถบเมนูด้านข้าง"
@@ -286,13 +316,13 @@ export function AdminShell({
           type="button"
           aria-label="ปิดเมนูด้านข้าง"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-40 cursor-default bg-black/65 backdrop-blur-sm animate-fade-in lg:hidden"
+          className="no-print fixed inset-0 z-40 cursor-default bg-black/65 backdrop-blur-sm animate-fade-in lg:hidden"
         />
       ) : null}
 
-      <div className="flex min-h-screen flex-col lg:pl-[260px]">
+      <div className="flex min-h-screen flex-col lg:pl-[260px] print:min-h-0 print:pl-0">
         {/* Topbar มือถือ */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-matte-border bg-matte-canvas/92 px-4 backdrop-blur-md lg:hidden">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-matte-border bg-matte-canvas/92 px-4 backdrop-blur-md lg:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -320,7 +350,7 @@ export function AdminShell({
           )}
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-8 print:max-w-none print:p-0">{children}</main>
       </div>
     </div>
   );

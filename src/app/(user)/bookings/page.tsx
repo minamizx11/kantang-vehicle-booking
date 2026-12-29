@@ -8,8 +8,10 @@ import {
   ClipboardList,
   MapPin,
   Phone,
+  Printer,
   Search,
   SearchX,
+  UserCheck,
   UserRound,
   UsersRound,
 } from 'lucide-react';
@@ -150,6 +152,22 @@ function BookingResultCard({ booking }: { booking: BookingView }) {
               </span>
             </p>
           </div>
+
+          {booking.driver ? (
+            <div className="sm:col-span-2 rounded-xl border border-matte-border bg-matte-canvas/50 px-3.5 py-3">
+              <p className="flex items-center gap-1.5 text-xs leading-normal text-matte-text-muted">
+                <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                พนักงานขับรถที่ได้รับมอบหมาย
+              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-matte-text-primary">
+                <span className="font-medium">{booking.driver.fullName}</span>
+                <span className="inline-flex items-center gap-1 font-inter text-xs tabular-nums text-matte-text-secondary">
+                  <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                  {booking.driver.phone}
+                </span>
+              </div>
+            </div>
+          ) : null}
         </div>
 
         {booking.adminNote ? (
@@ -178,6 +196,14 @@ function BookingResultCard({ booking }: { booking: BookingView }) {
                   : 'หากมีข้อสงสัย กรุณาติดต่อเจ้าหน้าที่ดูแลยานพาหนะ'}
           </p>
           <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/bookings/${booking.id}/print`}
+              target="_blank"
+              className={buttonStyles({ variant: 'outline', size: 'sm' })}
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              พิมพ์ใบขอใช้รถ
+            </Link>
             {vehicle ? (
               <Link
                 href={`/vehicles/${vehicle.id}`}
@@ -224,7 +250,7 @@ export default async function BookingsPage({
   }
   const bookings = await prisma.booking.findMany({
     where,
-    include: { vehicle: true },
+    include: { vehicle: true, driver: true },
     orderBy: { createdAt: 'desc' },
     take: 80,
   });

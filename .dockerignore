@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.git
+.env
+.env*.local
+npm-debug.log*
+prisma/dev.db*
+public/uploads/vehicles/*
+!public/uploads/vehicles/.gitkeep
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

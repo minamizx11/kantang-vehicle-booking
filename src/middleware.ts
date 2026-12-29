@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/session';
 
-/** API กลางสำหรับล็อกอิน/สมัครสมาชิก/ออกจากระบบ ที่ไม่ต้องมีเซสชัน */
-const PUBLIC_AUTH_APIS = ['/api/auth/login', '/api/auth/register', '/api/auth/logout'];
+/** API กลางสำหรับล็อกอิน/สมัครสมาชิก/ออกจากระบบ และ Health Check ที่ไม่ต้องมีเซสชัน */
+const PUBLIC_AUTH_APIS = ['/api/auth/login', '/api/auth/register', '/api/auth/logout', '/api/health'];
 /** หน้าล็อกอินและสมัครสมาชิก (ถ้ามีเซสชันอยู่แล้วจะถูกส่งกลับหน้าของตนเอง) */
 const PUBLIC_PAGES = ['/login', '/register'];
 
@@ -17,6 +17,14 @@ function isAdminOnlyApi(method: string, pathname: string): boolean {
   }
   if (pathname.startsWith('/api/bookings/') && pathname !== '/api/bookings/cancel') return true;
   if (pathname === '/api/users' || pathname.startsWith('/api/users/')) return true;
+  if (pathname === '/api/drivers' || pathname.startsWith('/api/drivers/')) return true;
+  if (pathname === '/api/reports' || pathname.startsWith('/api/reports/')) return true;
+  if (pathname === '/api/analytics' || pathname.startsWith('/api/analytics/')) return true;
+  if (pathname === '/api/settings' || pathname.startsWith('/api/settings/')) {
+    return method !== 'GET' && method !== 'HEAD';
+  }
+  if (pathname === '/api/notifications' || pathname.startsWith('/api/notifications/')) return true;
+  if (pathname === '/api/uploads' || pathname.startsWith('/api/uploads/')) return true;
   return false;
 }
 

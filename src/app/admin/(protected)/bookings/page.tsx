@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function AdminBookingsPage() {
   const bookings = await prisma.booking.findMany({
-    include: { vehicle: true },
+    include: { vehicle: true, driver: true },
     orderBy: [{ createdAt: 'desc' }],
     take: 300,
   });

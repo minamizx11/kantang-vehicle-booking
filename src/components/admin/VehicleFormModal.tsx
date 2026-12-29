@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
-import { AlertCircle, ImageIcon, Save } from 'lucide-react';
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
+import { AlertCircle, ImageIcon, Loader2, Save, Trash2, UploadCloud } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { StatusDot, toneSelectedStyle } from '@/components/ui/StatusBadge';
@@ -31,6 +31,12 @@ interface VehicleFormState {
   cc: string;
   helmets: string;
   mileage: string;
+  serviceIntervalKm: string;
+  lastServiceMileage: string;
+  taxExpiryDate: string;
+  actExpiryDate: string;
+  insuranceExpiryDate: string;
+  insuranceProvider: string;
   status: VehicleStatus;
   imageUrl: string;
   note: string;
@@ -56,11 +62,22 @@ function defaultState(group: VehicleGroup): VehicleFormState {
     cc: group === 'MOTORCYCLE' ? '125' : '',
     helmets: group === 'MOTORCYCLE' ? '2' : '',
     mileage: '0',
+    serviceIntervalKm: group === 'CAR' ? '10000' : '4000',
+    lastServiceMileage: '0',
+    taxExpiryDate: '',
+    actExpiryDate: '',
+    insuranceExpiryDate: '',
+    insuranceProvider: '',
     status: 'AVAILABLE',
     imageUrl: '/vehicles/placeholder.svg',
     note: '',
     needDriverAvailable: group === 'CAR',
   };
+}
+
+function isoToDateInput(value: string | null): string {
+  if (!value) return '';
+  return value.slice(0, 10);
 }
 
 function stateFromVehicle(vehicle: VehicleView): VehicleFormState {
@@ -76,6 +93,12 @@ function stateFromVehicle(vehicle: VehicleView): VehicleFormState {
     cc: vehicle.cc !== null ? String(vehicle.cc) : '',
     helmets: vehicle.helmets !== null ? String(vehicle.helmets) : '',
     mileage: String(vehicle.mileage),
+    serviceIntervalKm: String(vehicle.serviceIntervalKm),
+    lastServiceMileage: String(vehicle.lastServiceMileage),
+    taxExpiryDate: isoToDateInput(vehicle.taxExpiryDate),
+    actExpiryDate: isoToDateInput(vehicle.actExpiryDate),
+    insuranceExpiryDate: isoToDateInput(vehicle.insuranceExpiryDate),
+    insuranceProvider: vehicle.insuranceProvider ?? '',
     status: vehicle.status,
     imageUrl: vehicle.imageUrl || '/vehicles/placeholder.svg',
     note: vehicle.note ?? '',
@@ -116,6 +139,10 @@ export function VehicleFormModal({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -130,6 +157,9 @@ export function VehicleFormModal({
     setSubmitError(null);
     setSubmitting(false);
     setImageError(false);
+    setUploadingImage(false);
+    setUploadError(null);
+    setIsDragging(false);
   }, [open, mode, vehicle, group]);
 
   const isCar = group === 'CAR';
@@ -138,7 +168,10 @@ export function VehicleFormModal({
 
   function update<K extends keyof VehicleFormState>(key: K, value: VehicleFormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
-    if (key === 'imageUrl') setImageError(false);
+    if (key === 'imageUrl') {
+      setImageError(false);
+      setUploadError(null);
+    }
     setErrors((prev) => {
       if (!prev[key]) return prev;
       const next = { ...prev };
@@ -146,6 +179,53 @@ export function VehicleFormModal({
       return next;
     });
     if (submitError) setSubmitError(null);
+  }
+
+  async function handleImageFile(file: File) {
+    if (uploadingImage) return;
+    setUploadError(null);
+
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      setUploadError('รองรับเฉพาะไฟล์รูปภาพ JPG, PNG หรือ WebP เท่านั้น');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError('ขนาดไฟล์รูปภาพต้องไม่เกิน 5 MB');
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await fetch('/api/uploads/vehicle-image', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = (await response.json().catch(() => null)) as
+        | { imageUrl?: string; error?: string }
+        | null;
+
+      if (!response.ok || !data?.imageUrl) {
+        setUploadError(data?.error ?? 'อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        return;
+      }
+
+      update('imageUrl', data.imageUrl);
+    } catch {
+      setUploadError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่ออัปโหลดรูปภาพได้');
+    } finally {
+      setUploadingImage(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault();
+    setIsDragging(false);
+    const file = event.dataTransfer.files?.[0];
+    if (file) void handleImageFile(file);
   }
 
   function handleBrandModel(key: 'brand' | 'model', value: string) {
@@ -176,6 +256,25 @@ export function VehicleFormModal({
     const mileage = Number(form.mileage);
     if (form.mileage.trim() === '' || !Number.isInteger(mileage) || mileage < 0) {
       next.mileage = 'เลขไมล์ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป';
+    }
+
+    const serviceIntervalKm = Number(form.serviceIntervalKm);
+    if (
+      form.serviceIntervalKm.trim() === '' ||
+      !Number.isInteger(serviceIntervalKm) ||
+      serviceIntervalKm < 500 ||
+      serviceIntervalKm > 100000
+    ) {
+      next.serviceIntervalKm = 'รอบเช็คระยะต้องเป็นจำนวนเต็ม 500–100,000 กม.';
+    }
+
+    const lastServiceMileage = Number(form.lastServiceMileage);
+    if (
+      form.lastServiceMileage.trim() === '' ||
+      !Number.isInteger(lastServiceMileage) ||
+      lastServiceMileage < 0
+    ) {
+      next.lastServiceMileage = 'เลขไมล์เช็คระยะล่าสุดต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป';
     }
 
     if (isCar) {
@@ -222,6 +321,14 @@ export function VehicleFormModal({
       subType: form.subType,
       fuelType: form.fuelType.trim() || null,
       mileage: Number(form.mileage),
+      serviceIntervalKm: Number(form.serviceIntervalKm),
+      lastServiceMileage: Number(form.lastServiceMileage),
+      taxExpiryDate: form.taxExpiryDate ? `${form.taxExpiryDate}T00:00:00.000+07:00` : null,
+      actExpiryDate: form.actExpiryDate ? `${form.actExpiryDate}T00:00:00.000+07:00` : null,
+      insuranceExpiryDate: form.insuranceExpiryDate
+        ? `${form.insuranceExpiryDate}T00:00:00.000+07:00`
+        : null,
+      insuranceProvider: form.insuranceProvider.trim() || null,
       status: form.status,
       imageUrl: form.imageUrl.trim() || null,
       note: form.note.trim() || null,
@@ -536,6 +643,53 @@ export function VehicleFormModal({
               <FieldError message={errors.mileage} />
             </div>
 
+            <div>
+              <label htmlFor={`${inputId}-service-interval`} className="label-base">
+                รอบเช็คระยะมาตรฐาน (กม.) <span className="text-[#F87171]">*</span>
+              </label>
+              <input
+                id={`${inputId}-service-interval`}
+                type="number"
+                inputMode="numeric"
+                min={500}
+                max={100000}
+                step={500}
+                value={form.serviceIntervalKm}
+                onChange={(event) => update('serviceIntervalKm', event.target.value)}
+                placeholder={isCar ? 'เช่น 10000' : 'เช่น 4000'}
+                className={cn('input-base tabular-nums', errors.serviceIntervalKm && 'border-[#EF4444]')}
+                aria-invalid={Boolean(errors.serviceIntervalKm)}
+              />
+              <p className="mt-1 text-[11px] text-matte-text-muted">
+                {isCar ? 'แนะนำ 10,000 กม. สำหรับรถยนต์' : 'แนะนำ 4,000–5,000 กม. สำหรับรถมอเตอร์ไซค์'}
+              </p>
+              <FieldError message={errors.serviceIntervalKm} />
+            </div>
+
+            <div>
+              <label htmlFor={`${inputId}-last-service`} className="label-base">
+                เลขไมล์ตอนเช็คระยะครั้งล่าสุด (กม.)
+              </label>
+              <input
+                id={`${inputId}-last-service`}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                value={form.lastServiceMileage}
+                onChange={(event) => update('lastServiceMileage', event.target.value)}
+                className={cn('input-base tabular-nums', errors.lastServiceMileage && 'border-[#EF4444]')}
+                aria-invalid={Boolean(errors.lastServiceMileage)}
+              />
+              <p className="mt-1 text-[11px] tabular-nums text-matte-text-muted">
+                รอบเช็คระยะถัดไป:{' '}
+                {(
+                  (Number(form.lastServiceMileage) || 0) + (Number(form.serviceIntervalKm) || 0)
+                ).toLocaleString('en-US')}{' '}
+                กม.
+              </p>
+              <FieldError message={errors.lastServiceMileage} />
+            </div>
+
             {isCar ? (
               <div className="sm:col-span-2">
                 <label
@@ -570,10 +724,74 @@ export function VehicleFormModal({
 
         <div className="h-px bg-matte-border" aria-hidden="true" />
 
+        {/* เอกสารรถ: ภาษี / พ.ร.บ. / ประกันภัย */}
+        <fieldset>
+          <legend className="text-sm font-semibold leading-normal text-matte-text-primary">
+            3. เอกสารรถ (ภาษีประจำปี · พ.ร.บ. · ประกันภัย)
+          </legend>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`${inputId}-tax-expiry`} className="label-base">
+                วันหมดอายุภาษีประจำปี
+              </label>
+              <input
+                id={`${inputId}-tax-expiry`}
+                type="date"
+                value={form.taxExpiryDate}
+                onChange={(event) => update('taxExpiryDate', event.target.value)}
+                className="input-base tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label htmlFor={`${inputId}-act-expiry`} className="label-base">
+                วันหมดอายุ พ.ร.บ.
+              </label>
+              <input
+                id={`${inputId}-act-expiry`}
+                type="date"
+                value={form.actExpiryDate}
+                onChange={(event) => update('actExpiryDate', event.target.value)}
+                className="input-base tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label htmlFor={`${inputId}-insurance-expiry`} className="label-base">
+                วันหมดอายุประกันภัย
+              </label>
+              <input
+                id={`${inputId}-insurance-expiry`}
+                type="date"
+                value={form.insuranceExpiryDate}
+                onChange={(event) => update('insuranceExpiryDate', event.target.value)}
+                className="input-base tabular-nums"
+              />
+            </div>
+
+            <div>
+              <label htmlFor={`${inputId}-insurance-provider`} className="label-base">
+                บริษัทประกัน / ประเภทประกัน
+              </label>
+              <input
+                id={`${inputId}-insurance-provider`}
+                type="text"
+                value={form.insuranceProvider}
+                onChange={(event) => update('insuranceProvider', event.target.value)}
+                placeholder="เช่น วิริยะประกันภัย (ชั้น 1)"
+                maxLength={120}
+                className="input-base"
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <div className="h-px bg-matte-border" aria-hidden="true" />
+
         {/* สถานะและรูปภาพ */}
         <fieldset>
           <legend className="text-sm font-semibold leading-normal text-matte-text-primary">
-            3. สถานะสีและรูปภาพรถ
+            4. สถานะสีและรูปภาพรถ
           </legend>
 
           <div className="mt-4">
@@ -611,56 +829,118 @@ export function VehicleFormModal({
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">
-            <div>
-              <label htmlFor={`${inputId}-image`} className="label-base">
-                URL รูปภาพรถ
-              </label>
-              <div className="relative">
-                <ImageIcon
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-matte-text-muted"
-                  aria-hidden="true"
-                />
-                <input
-                  id={`${inputId}-image`}
-                  type="text"
-                  value={form.imageUrl}
-                  onChange={(event) => update('imageUrl', event.target.value)}
-                  placeholder="/vehicles/ชื่อไฟล์.svg หรือ https://..."
-                  maxLength={500}
-                  className={cn('input-base pl-10', errors.imageUrl && 'border-[#EF4444]')}
-                  aria-invalid={Boolean(errors.imageUrl)}
-                />
+            <div className="space-y-4">
+              {/* อัปโหลดรูปถ่ายรถจริง (Drag & Drop หรือคลิกเลือกไฟล์) */}
+              <div>
+                <p className="label-base">อัปโหลดรูปถ่ายรถจริง (JPG / PNG / WebP · ไม่เกิน 5 MB)</p>
+                <div
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                  className={cn(
+                    'flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors',
+                    isDragging
+                      ? 'border-matte-accent bg-matte-elevated'
+                      : 'border-matte-border bg-matte-canvas/40 hover:border-matte-border-hover',
+                  )}
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    disabled={uploadingImage || submitting}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void handleImageFile(file);
+                    }}
+                  />
+                  {uploadingImage ? (
+                    <div className="flex items-center gap-2 text-sm text-matte-text-primary">
+                      <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                      <span>กำลังอัปโหลดรูปภาพ...</span>
+                    </div>
+                  ) : (
+                    <>
+                      <UploadCloud className="h-6 w-6 text-matte-text-secondary" aria-hidden="true" />
+                      <p className="mt-2 text-xs text-matte-text-secondary">
+                        ลากไฟล์รูปภาพมาวางที่นี่ หรือ{' '}
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={submitting}
+                          className="font-semibold text-matte-text-primary underline underline-offset-2 hover:text-white"
+                        >
+                          คลิกเลือกไฟล์จากเครื่อง
+                        </button>
+                      </p>
+                      <p className="mt-1 text-[11px] text-matte-text-muted">
+                        รองรับ .jpg, .png, .webp ขนาดสูงสุด 5 MB
+                      </p>
+                    </>
+                  )}
+                </div>
+                {uploadError ? (
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#F87171]">{uploadError}</p>
+                ) : null}
               </div>
-              <FieldError message={errors.imageUrl} />
 
-              <p className="mt-3 text-xs leading-relaxed text-matte-text-muted">หรือเลือกรูปภาพตัวอย่างในระบบ</p>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {VEHICLE_IMAGE_PRESETS.map((preset) => {
-                  const active = form.imageUrl.trim() === preset.url;
-                  return (
-                    <button
-                      key={preset.url}
-                      type="button"
-                      onClick={() => update('imageUrl', preset.url)}
-                      aria-pressed={active}
-                      title={preset.label}
-                      className={cn(
-                        'group overflow-hidden rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60',
-                        active
-                          ? 'border-matte-accent bg-matte-elevated'
-                          : 'border-matte-border bg-matte-elevated hover:border-matte-border-hover',
-                      )}
-                    >
-                      <span className="block aspect-[16/9] overflow-hidden bg-matte-canvas">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={preset.url} alt="" className="h-full w-full object-cover" loading="lazy" />
-                      </span>
-                      <span className="block truncate px-2 py-1.5 text-[11px] leading-normal text-matte-text-secondary">
-                        {preset.label}
-                      </span>
-                    </button>
-                  );
-                })}
+              <div>
+                <label htmlFor={`${inputId}-image`} className="label-base">
+                  หรือระบุ URL รูปภาพรถ
+                </label>
+                <div className="relative">
+                  <ImageIcon
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-matte-text-muted"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id={`${inputId}-image`}
+                    type="text"
+                    value={form.imageUrl}
+                    onChange={(event) => update('imageUrl', event.target.value)}
+                    placeholder="/uploads/vehicles/... หรือ https://..."
+                    maxLength={500}
+                    className={cn('input-base pl-10', errors.imageUrl && 'border-[#EF4444]')}
+                    aria-invalid={Boolean(errors.imageUrl)}
+                  />
+                </div>
+                <FieldError message={errors.imageUrl} />
+              </div>
+
+              <div>
+                <p className="text-xs leading-relaxed text-matte-text-muted">หรือเลือกรูปภาพตัวอย่างในระบบ</p>
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {VEHICLE_IMAGE_PRESETS.map((preset) => {
+                    const active = form.imageUrl.trim() === preset.url;
+                    return (
+                      <button
+                        key={preset.url}
+                        type="button"
+                        onClick={() => update('imageUrl', preset.url)}
+                        aria-pressed={active}
+                        title={preset.label}
+                        className={cn(
+                          'group overflow-hidden rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60',
+                          active
+                            ? 'border-matte-accent bg-matte-elevated'
+                            : 'border-matte-border bg-matte-elevated hover:border-matte-border-hover',
+                        )}
+                      >
+                        <span className="block aspect-[16/9] overflow-hidden bg-matte-canvas">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={preset.url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                        </span>
+                        <span className="block truncate px-2 py-1.5 text-[11px] leading-normal text-matte-text-secondary">
+                          {preset.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -684,9 +964,22 @@ export function VehicleFormModal({
                     </div>
                   )}
                 </div>
-                <p className="truncate border-t border-matte-border px-3 py-2 text-[11px] leading-normal text-matte-text-muted">
-                  {form.name.trim() || 'ตัวอย่างรถ'}
-                </p>
+                <div className="flex items-center justify-between gap-2 border-t border-matte-border px-3 py-2">
+                  <p className="truncate text-[11px] leading-normal text-matte-text-muted">
+                    {form.name.trim() || 'ตัวอย่างรถ'}
+                  </p>
+                  {form.imageUrl && form.imageUrl !== '/vehicles/placeholder.svg' ? (
+                    <button
+                      type="button"
+                      onClick={() => update('imageUrl', '/vehicles/placeholder.svg')}
+                      title="ลบรูปและใช้รูปเริ่มต้น"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-[#F87171] hover:bg-[rgba(239,68,68,0.12)]"
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                      ลบรูป
+                    </button>
+                  ) : null}
+                </div>
               </div>
             </div>
           </div>

@@ -40,6 +40,12 @@ model Vehicle {
   cc                  Int?
   helmets             Int?
   mileage             Int              @default(0)
+  serviceIntervalKm   Int              @default(5000)
+  lastServiceMileage  Int              @default(0)
+  taxExpiryDate       DateTime?
+  actExpiryDate       DateTime?
+  insuranceExpiryDate DateTime?
+  insuranceProvider   String?
   status              String           @default("AVAILABLE") // AVAILABLE | IN_USE | MAINTENANCE
   imageUrl            String?
   note                String?
@@ -95,30 +101,62 @@ model User {
   @@index([employeeCode])
 }
 
+model Driver {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  fullName    String
+  phone       String
+  licenseNo   String?
+  licenseType String?
+  isActive    Boolean  @default(true)
+  note        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@index([isActive])
+  @@index([fullName])
+}
+
 model Booking {
-  id            String    @id @default(cuid())
-  bookingCode   String    @unique
-  vehicleId     String
-  userId        String?
+  id                String    @id @default(cuid())
+  bookingCode       String    @unique
+  vehicleId         String
+  userId            String?
+  driverId          String?
   /// Snapshot ประเภทผู้ใช้ ณ วันที่จอง (บันทึกอัตโนมัติจากบัญชีผู้ใช้)
-  userType      UserType?
-  requesterName String
-  department    String
-  phone         String
-  destination   String
-  purpose       String
-  needDriver    Boolean   @default(false)
-  startTime     DateTime
-  endTime       DateTime
-  status        String    @default("PENDING") // PENDING | APPROVED | IN_PROGRESS | COMPLETED | REJECTED | CANCELLED
-  adminNote     String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  userType          UserType?
+  requesterName     String
+  department        String
+  phone             String
+  advisorName       String?
+  destination       String
+  purpose           String
+  needDriver        Boolean   @default(false)
+  startTime         DateTime
+  endTime           DateTime
+  status            String    @default("PENDING") // PENDING | APPROVED | IN_PROGRESS | COMPLETED | REJECTED | CANCELLED
+  adminNote         String?
+  startMileage      Int?
+  endMileage        Int?
+  distanceKm        Int?
+  checkoutFuelLevel String? // FULL | THREE_QUARTERS | HALF | QUARTER | LOW
+  checkinFuelLevel  String? // FULL | THREE_QUARTERS | HALF | QUARTER | LOW
+  fuelCost          Float?
+  checkoutNote      String?
+  checkinNote       String?
+  checkedOutAt      DateTime?
+  checkedInAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
   user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  driver  Driver? @relation(fields: [driverId], references: [id], onDelete: SetNull)
 
   @@index([vehicleId, startTime, endTime])
+  @@index([driverId, startTime, endTime])
   @@index([status])
   @@index([phone])
   @@index([requesterName])
@@ -143,4 +181,14 @@ model MaintenanceLog {
 
   @@index([vehicleId])
   @@index([isResolved])
+}
+
+model BookingPolicy {
+  id                      String   @id @default("default")
+  studentCanBookCar       Boolean  @default(false)
+  studentRequireAdvisor   Boolean  @default(true)
+  maxAdvanceBookingDays   Int      @default(30)
+  maxBookingDurationHours Int      @default(72)
+  expiryAlertDays         Int      @default(30)
+  updatedAt               DateTime @updatedAt
 }

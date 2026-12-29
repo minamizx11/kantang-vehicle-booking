@@ -2,26 +2,34 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarClock, CalendarPlus, Wrench } from 'lucide-react';
+import { CalendarClock, CalendarPlus, ShieldAlert, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { toneStyle } from '@/components/ui/StatusBadge';
-import { VEHICLE_STATUS_CONFIG } from '@/lib/status-config';
-import type { BookingContact, VehicleView } from '@/lib/types';
+import { BOOKING_STATUS_CONFIG, VEHICLE_STATUS_CONFIG } from '@/lib/status-config';
+import type { BookingContact, BookingPolicyView, VehicleView } from '@/lib/types';
 import { BookingModal } from './BookingModal';
 
 export function BookingLauncher({
   vehicle,
   contact,
+  policy,
   autoOpen = false,
   className,
 }: {
   vehicle: VehicleView;
   contact?: BookingContact | null;
+  policy?: BookingPolicyView | null;
   autoOpen?: boolean;
   className?: string;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(autoOpen);
+  const isStudentBlockedCar = Boolean(
+    contact?.userType === 'STUDENT' &&
+      policy &&
+      !policy.studentCanBookCar &&
+      vehicle.group === 'CAR',
+  );
+  const [open, setOpen] = useState(autoOpen && !isStudentBlockedCar);
   const isMaintenance = vehicle.status === 'MAINTENANCE';
   const isAvailable = vehicle.status === 'AVAILABLE';
   const tone = VEHICLE_STATUS_CONFIG[vehicle.status];
@@ -47,6 +55,22 @@ export function BookingLauncher({
     );
   }
 
+  if (isStudentBlockedCar) {
+    return (
+      <div
+        role="alert"
+        className="flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-xs leading-relaxed"
+        style={toneStyle(BOOKING_STATUS_CONFIG.REJECTED)}
+      >
+        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <p>
+          นโยบายปัจจุบันยังไม่อนุญาตให้นักเรียน/นักศึกษาจองรถยนต์ส่วนกลางได้
+          กรุณาจองรถมอเตอร์ไซค์หรือให้ครูผู้รับผิดชอบเป็นผู้ดำเนินการจอง
+        </p>
+      </div>
+    );
+  }
+
   return (
     <>
       <Button
@@ -68,7 +92,13 @@ export function BookingLauncher({
           </>
         )}
       </Button>
-      <BookingModal open={open} onClose={handleClose} vehicle={vehicle} contact={contact} />
+      <BookingModal
+        open={open}
+        onClose={handleClose}
+        vehicle={vehicle}
+        contact={contact}
+        policy={policy}
+      />
     </>
   );
 }

@@ -88,6 +88,20 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     if (d.cc !== undefined) data.cc = d.cc;
     if (d.helmets !== undefined) data.helmets = d.helmets;
     if (d.mileage !== undefined) data.mileage = d.mileage;
+    if (d.serviceIntervalKm !== undefined) data.serviceIntervalKm = d.serviceIntervalKm;
+    if (d.lastServiceMileage !== undefined) data.lastServiceMileage = d.lastServiceMileage;
+    if (d.taxExpiryDate !== undefined) {
+      data.taxExpiryDate = d.taxExpiryDate ? new Date(d.taxExpiryDate) : null;
+    }
+    if (d.actExpiryDate !== undefined) {
+      data.actExpiryDate = d.actExpiryDate ? new Date(d.actExpiryDate) : null;
+    }
+    if (d.insuranceExpiryDate !== undefined) {
+      data.insuranceExpiryDate = d.insuranceExpiryDate ? new Date(d.insuranceExpiryDate) : null;
+    }
+    if (d.insuranceProvider !== undefined) {
+      data.insuranceProvider = d.insuranceProvider?.trim() || null;
+    }
     if (d.status !== undefined) data.status = d.status;
     if (d.imageUrl !== undefined) data.imageUrl = d.imageUrl?.trim() || null;
     if (d.note !== undefined) data.note = d.note?.trim() || null;

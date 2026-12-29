@@ -6,8 +6,13 @@ import { serializeMaintenance, serializeVehicle } from '@/lib/serializers';
 export const metadata: Metadata = { title: 'บันทึกการซ่อมแซม' };
 export const dynamic = 'force-dynamic';
 
-export default async function AdminMaintenancePage() {
-  const [logs, vehicles] = await Promise.all([
+export default async function AdminMaintenancePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ vehicleId?: string }>;
+}) {
+  const [sp, logs, vehicles] = await Promise.all([
+    searchParams,
     prisma.maintenanceLog.findMany({
       include: { vehicle: true },
       orderBy: [{ isResolved: 'asc' }, { startedAt: 'desc' }],
@@ -21,6 +26,7 @@ export default async function AdminMaintenancePage() {
     <MaintenanceManager
       initialLogs={logs.map(serializeMaintenance)}
       vehicles={vehicles.map(serializeVehicle)}
+      initialVehicleId={sp.vehicleId}
     />
   );
 }

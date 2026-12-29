@@ -71,3 +71,46 @@ export async function generateVehicleCode(group: 'CAR' | 'MOTORCYCLE'): Promise<
   }, 0);
   return `${prefix}-${String(max + 1).padStart(3, '0')}`;
 }
+
+/** ค้นหารายการจองที่พนักงานขับรถติดคิวในช่วงเวลาเดียวกัน (APPROVED / IN_PROGRESS) */
+export async function findConflictingDriverBooking(params: {
+  driverId: string;
+  startTime: Date;
+  endTime: Date;
+  excludeId?: string;
+  statuses?: BookingStatus[];
+}): Promise<ConflictInfo | null> {
+  const { driverId, startTime, endTime, excludeId, statuses = APPROVED_BOOKING_STATUSES } = params;
+  const conflict = await prisma.booking.findFirst({
+    where: {
+      driverId,
+      status: { in: statuses },
+      ...(excludeId ? { id: { not: excludeId } } : {}),
+      startTime: { lt: endTime },
+      endTime: { gt: startTime },
+    },
+    orderBy: { startTime: 'asc' },
+    select: { bookingCode: true, startTime: true, endTime: true, status: true },
+  });
+
+  if (!conflict) return null;
+  return {
+    bookingCode: conflict.bookingCode,
+    startTime: conflict.startTime,
+    endTime: conflict.endTime,
+    status: conflict.status as BookingStatus,
+  };
+}
+
+/** สร้างรหัสพนักงานขับรถรูปแบบ DRV-001 */
+export async function generateDriverCode(): Promise<string> {
+  const existing = await prisma.driver.findMany({
+    where: { code: { startsWith: 'DRV-' } },
+    select: { code: true },
+  });
+  const max = existing.reduce((acc, item) => {
+    const n = Number.parseInt(item.code.split('-')[1] ?? '0', 10);
+    return Number.isFinite(n) && n > acc ? n : acc;
+  }, 0);
+  return `DRV-${String(max + 1).padStart(3, '0')}`;
+}

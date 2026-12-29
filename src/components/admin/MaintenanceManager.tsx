@@ -26,9 +26,11 @@ import {
   formatCurrency,
   formatDate,
   formatDateTime,
+  formatNumber,
 } from '@/lib/date';
 import type { MaintenanceView, VehicleView } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { ServiceAlertBanner } from './ServiceAlertBanner';
 
 type TabFilter = 'OPEN' | 'RESOLVED' | 'ALL';
 
@@ -86,9 +88,11 @@ function StatCard({
 export function MaintenanceManager({
   initialLogs,
   vehicles,
+  initialVehicleId,
 }: {
   initialLogs: MaintenanceView[];
   vehicles: VehicleView[];
+  initialVehicleId?: string;
 }) {
   const router = useRouter();
   const { showToast } = useToast();
@@ -109,6 +113,7 @@ export function MaintenanceManager({
 
   const [resolveTarget, setResolveTarget] = useState<MaintenanceView | null>(null);
   const [resolveCost, setResolveCost] = useState('');
+  const [resetServiceMileage, setResetServiceMileage] = useState(false);
   const [resolveSubmitting, setResolveSubmitting] = useState(false);
   const [resolveError, setResolveError] = useState<string | null>(null);
 
@@ -138,10 +143,35 @@ export function MaintenanceManager({
     setCreateSubmitting(false);
   }
 
+  function openCreateForVehicle(vehicle?: VehicleView) {
+    setCreateForm({
+      vehicleId: vehicle?.id ?? '',
+      issueTitle: vehicle ? 'เช็คระยะตามรอบบำรุงรักษา' : '',
+      description: vehicle
+        ? `ตรวจเช็กและบำรุงรักษาตามรอบที่เลขไมล์ ${formatNumber(vehicle.mileage)} กม. (เปลี่ยนถ่ายน้ำมันเครื่องและตรวจเช็กสภาพทั่วไป)`
+        : '',
+      cost: '',
+    });
+    setCreateErrors({});
+    setCreateError(null);
+    setCreateSubmitting(false);
+    setCreateOpen(true);
+  }
+
   function openCreate() {
     resetCreate();
     setCreateOpen(true);
   }
+
+  useEffect(() => {
+    if (!initialVehicleId) return;
+    const match = vehicles.find((v) => v.id === initialVehicleId);
+    const hasOpen = openLogs.some((log) => log.vehicleId === initialVehicleId);
+    if (match && !hasOpen) {
+      openCreateForVehicle(match);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialVehicleId]);
 
   function closeCreate() {
     if (createSubmitting) return;
@@ -211,6 +241,7 @@ export function MaintenanceManager({
   function openResolve(log: MaintenanceView) {
     setResolveTarget(log);
     setResolveCost(log.cost !== null ? String(log.cost) : '');
+    setResetServiceMileage(log.issueTitle.includes('เช็คระยะ'));
     setResolveError(null);
   }
 
@@ -233,7 +264,7 @@ export function MaintenanceManager({
       const response = await fetch(`/api/maintenance/${resolveTarget.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cost }),
+        body: JSON.stringify({ cost, resetServiceMileage }),
       });
       const data = (await response.json().catch(() => null)) as
         | { log?: MaintenanceView; error?: string }
@@ -296,6 +327,19 @@ export function MaintenanceManager({
           helper="ประวัติการซ่อมบำรุงในระบบ"
         />
       </section>
+
+      <ServiceAlertBanner
+        vehicles={vehicles}
+        onOpenMaintenance={(vehicle) => {
+          const alreadyOpen = openLogs.some((log) => log.vehicleId === vehicle.id);
+          if (alreadyOpen) {
+            showToast(`${vehicle.name} มีใบแจ้งซ่อมที่เปิดอยู่แล้ว`, 'info');
+            setTab('OPEN');
+            return;
+          }
+          openCreateForVehicle(vehicle);
+        }}
+      />
 
       {/* แท็บสถานะ */}
       <div className="matte-panel mb-4 p-3 sm:p-4">
@@ -669,6 +713,29 @@ export function MaintenanceManager({
               เว้นว่างได้หากไม่ทราบค่าใช้จ่าย หรือยังไม่มีการเรียกเก็บ
             </p>
           </div>
+
+          <label
+            htmlFor="resolve-reset-service"
+            className="flex cursor-pointer items-start gap-3 rounded-xl border border-matte-border bg-matte-elevated p-3.5 transition-colors hover:border-matte-border-hover"
+          >
+            <input
+              id="resolve-reset-service"
+              type="checkbox"
+              checked={resetServiceMileage}
+              onChange={(event) => setResetServiceMileage(event.target.checked)}
+              disabled={resolveSubmitting}
+              className="mt-0.5 h-5 w-5 shrink-0 accent-[#D1D5DB]"
+            />
+            <span>
+              <span className="block text-sm font-medium leading-normal text-matte-text-primary">
+                บันทึกเป็นการเช็คระยะตามรอบ
+              </span>
+              <span className="mt-0.5 block text-xs leading-relaxed tabular-nums text-matte-text-secondary">
+                รีเซ็ตเลขไมล์เช็คระยะล่าสุดเป็นเลขไมล์ปัจจุบันของรถ (
+                {formatNumber(resolveTarget?.vehicle?.mileage ?? 0)} กม.)
+              </span>
+            </span>
+          </label>
         </div>
       </Modal>
     </div>

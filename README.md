@@ -149,3 +149,24 @@ src/
 - รูปภาพรถใช้ไฟล์ SVG ใน `public/vehicles/` และมี `/vehicles/placeholder.svg` เป็น fallback — ในฟอร์มเพิ่ม/แก้ไขรถสามารถเลือกภาพตัวอย่างหรือระบุ URL รูปภาพเองได้
 - ปุ่มและแถบสลับสถานะบนมือถือสูงอย่างน้อย 44px และหลีกเลี่ยง `leading-none` ร่วมกับ `overflow-hidden` กับข้อความไทย
 - รัน `npm run typecheck` และ `npm run build` ก่อน deploy ทุกครั้ง
+
+---
+
+## การติดตั้งขึ้นใช้งานจริงด้วย Docker (Production Deployment)
+
+โปรเจกต์รองรับการรันแบบ Production ด้วย `Dockerfile` (Next.js standalone) และ `docker-compose.yml` (Next.js + PostgreSQL 16 + Volume เก็บรูปรถที่อัปโหลด):
+
+```bash
+# 1) สร้างไฟล์ .env และกำหนดค่า AUTH_SECRET, POSTGRES_PASSWORD, NEXT_PUBLIC_APP_URL (และ LINE Token หากใช้งาน)
+copy .env.example .env
+
+# 2) Build และรันคอนเทนเนอร์ทั้งหมด
+docker compose up -d --build
+
+# 3) รัน Migration และ Seed ข้อมูลเริ่มต้น (ครั้งแรก)
+docker compose exec app npx prisma migrate deploy
+docker compose exec app npx prisma db seed
+
+# 4) ตรวจสอบสถานะระบบและฐานข้อมูล
+curl http://localhost:3000/api/health
+```

@@ -96,6 +96,8 @@ async function main() {
       transmission: 'อัตโนมัติ',
       fuelType: 'ดีเซล',
       mileage: 128450,
+      serviceIntervalKm: 10000,
+      lastServiceMileage: 118000,
       status: 'AVAILABLE',
       imageUrl: '/images/vehicles/toyota-commuter.png',
       note: 'รถตู้ส่วนกลางสำหรับคณะศึกษาดูงานและกิจกรรมของวิทยาลัยฯ',
@@ -113,6 +115,8 @@ async function main() {
       transmission: 'อัตโนมัติ',
       fuelType: 'ดีเซล',
       mileage: 96320,
+      serviceIntervalKm: 10000,
+      lastServiceMileage: 86600,
       status: 'IN_USE',
       imageUrl: '/images/vehicles/hyundai-h1.png',
       note: 'รถตู้วิทยาลัยสำหรับรับส่งแขกและกิจกรรมพิเศษ',
@@ -130,6 +134,8 @@ async function main() {
       transmission: 'อัตโนมัติ',
       fuelType: 'ดีเซล',
       mileage: 74210,
+      serviceIntervalKm: 10000,
+      lastServiceMileage: 70000,
       status: 'AVAILABLE',
       imageUrl: '/images/vehicles/toyota-revo.png',
       note: 'รถกระบะสำหรับขนอุปกรณ์และปฏิบัติงานภาคสนาม',
@@ -147,6 +153,8 @@ async function main() {
       transmission: 'อัตโนมัติ',
       fuelType: 'เบนซิน',
       mileage: 58930,
+      serviceIntervalKm: 10000,
+      lastServiceMileage: 50000,
       status: 'MAINTENANCE',
       imageUrl: '/images/vehicles/honda-city.png',
       note: 'รถเก๋งส่วนกลางสำหรับติดต่อราชการและประสานงานภายนอก',
@@ -164,6 +172,8 @@ async function main() {
       helmets: 2,
       fuelType: 'เบนซิน',
       mileage: 18450,
+      serviceIntervalKm: 4000,
+      lastServiceMileage: 14700,
       status: 'AVAILABLE',
       imageUrl: '/images/vehicles/honda-wave-125i.png',
       note: 'รถจักรยานยนต์ส่วนกลางสำหรับติดต่อราชการในเขตอำเภอกันตัง',
@@ -181,6 +191,8 @@ async function main() {
       helmets: 2,
       fuelType: 'เบนซิน',
       mileage: 24110,
+      serviceIntervalKm: 4000,
+      lastServiceMileage: 20000,
       status: 'IN_USE',
       imageUrl: '/images/vehicles/honda-wave-110i.png',
       note: 'รถจักรยานยนต์ส่วนกลางสำหรับงานธุรการและส่งเอกสาร',
@@ -199,6 +211,8 @@ async function main() {
       transmission: 'อัตโนมัติ',
       fuelType: 'ดีเซล',
       mileage: 32400,
+      serviceIntervalKm: 10000,
+      lastServiceMileage: 30000,
       status: 'AVAILABLE',
       imageUrl: '/images/vehicles/toyota-fortuner.png',
       note: 'รถอเนกประสงค์ SUV สำหรับเดินทางไกลและรับส่งผู้บริหาร',
@@ -216,6 +230,8 @@ async function main() {
       transmission: 'ธรรมดา',
       fuelType: 'ดีเซล',
       mileage: 21850,
+      serviceIntervalKm: 10000,
+      lastServiceMileage: 20000,
       status: 'AVAILABLE',
       imageUrl: '/images/vehicles/isuzu-dmax.png',
       note: 'รถกระบะสำหรับขนอุปกรณ์ช่างและงานภาคสนาม',
@@ -233,6 +249,8 @@ async function main() {
       transmission: 'อัตโนมัติ',
       fuelType: 'เบนซิน',
       mileage: 14720,
+      serviceIntervalKm: 10000,
+      lastServiceMileage: 10000,
       status: 'IN_USE',
       imageUrl: '/images/vehicles/toyota-yaris-ativ.png',
       note: 'รถเก๋งส่วนกลางสำหรับงานประสานงานและติดต่อหน่วยงาน',
@@ -251,6 +269,8 @@ async function main() {
       helmets: 2,
       fuelType: 'เบนซิน',
       mileage: 9300,
+      serviceIntervalKm: 4000,
+      lastServiceMileage: 8000,
       status: 'AVAILABLE',
       imageUrl: '/images/vehicles/honda-click-125i.png',
       note: 'รถจักรยานยนต์ออโตเมติกสำหรับงานธุรการในเขตกันตัง',
@@ -268,6 +288,8 @@ async function main() {
       helmets: 2,
       fuelType: 'เบนซิน',
       mileage: 6150,
+      serviceIntervalKm: 4000,
+      lastServiceMileage: 4000,
       status: 'AVAILABLE',
       imageUrl: '/images/vehicles/honda-pcx-160.png',
       note: 'รถจักรยานยนต์ออโตเมติกรุ่นใหญ่สำหรับเดินทางต่างจังหวัด',
@@ -285,6 +307,8 @@ async function main() {
       helmets: 2,
       fuelType: 'เบนซิน',
       mileage: 4500,
+      serviceIntervalKm: 4000,
+      lastServiceMileage: 4000,
       status: 'AVAILABLE',
       imageUrl: '/images/vehicles/yamaha-grand-filano.png',
       note: 'รถจักรยานยนต์ออโตเมติกสำหรับงานบริหารและเดินทางในเมือง',
@@ -308,6 +332,8 @@ async function main() {
         cc: v.cc,
         helmets: v.helmets,
         mileage: v.mileage,
+        serviceIntervalKm: v.serviceIntervalKm,
+        lastServiceMileage: v.lastServiceMileage,
         status: v.status,
         imageUrl: v.imageUrl,
         note: v.note,
@@ -318,9 +344,133 @@ async function main() {
   }
   console.log(`✅ อัปเซิร์ตรถทั้งหมด ${vehicles.length} คัน (ไม่ได้ลบการจองเดิม)`);
 
+  // ─────────────────────────── พนักงานขับรถ (upsert ตามรหัส code) ───────────────────────────
+  const drivers = [
+    {
+      code: 'DRV-001',
+      fullName: 'นายประเสริฐ ขับดี',
+      phone: '0891112233',
+      licenseNo: '52001482',
+      licenseType: 'ท.2',
+      isActive: true,
+      note: 'พนักงานขับรถตู้ประจำวิทยาลัยฯ เชี่ยวชาญเส้นทางต่างจังหวัด',
+    },
+    {
+      code: 'DRV-002',
+      fullName: 'นายสุรชัย มั่นคง',
+      phone: '0892223344',
+      licenseNo: '52002915',
+      licenseType: 'ท.2',
+      isActive: true,
+      note: 'พนักงานขับรถส่วนกลาง รองรับรถตู้และรถเก๋งผู้บริหาร',
+    },
+    {
+      code: 'DRV-003',
+      fullName: 'นายวิเชียร ปลอดภัย',
+      phone: '0893334455',
+      licenseNo: '52003764',
+      licenseType: 'บ.2',
+      isActive: true,
+      note: 'พนักงานขับรถกระบะและงานขนส่งอุปกรณ์ภาคสนาม',
+    },
+    {
+      code: 'DRV-004',
+      fullName: 'นายสมพงษ์ ใจเย็น',
+      phone: '0894445566',
+      licenseNo: '52004120',
+      licenseType: 'รถยนต์ส่วนบุคคล',
+      isActive: false,
+      note: 'พักปฏิบัติหน้าที่ชั่วคราว',
+    },
+  ];
+
+  for (const d of drivers) {
+    await prisma.driver.upsert({
+      where: { code: d.code },
+      update: {
+        fullName: d.fullName,
+        phone: d.phone,
+        licenseNo: d.licenseNo,
+        licenseType: d.licenseType,
+        isActive: d.isActive,
+        note: d.note,
+      },
+      create: d,
+    });
+  }
+  console.log(`✅ อัปเซิร์ตพนักงานขับรถทั้งหมด ${drivers.length} คน`);
+
+  // ─────────────────────────── ข้อมูลตัวอย่างวันหมดอายุเอกสารรถ (ภาษี / พ.ร.บ. / ประกันภัย) ───────────────────────────
+  const daysFromNow = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+  const expirySamples: Array<{
+    code: string;
+    taxExpiryDate: Date;
+    actExpiryDate: Date;
+    insuranceExpiryDate: Date;
+    insuranceProvider: string;
+  }> = [
+    {
+      code: 'CAR-001',
+      taxExpiryDate: daysFromNow(-12), // หมดอายุแล้ว
+      actExpiryDate: daysFromNow(18), // ใกล้หมดอายุ
+      insuranceExpiryDate: daysFromNow(140),
+      insuranceProvider: 'วิริยะประกันภัย (ชั้น 1)',
+    },
+    {
+      code: 'CAR-002',
+      taxExpiryDate: daysFromNow(14), // ใกล้หมดอายุ
+      actExpiryDate: daysFromNow(95),
+      insuranceExpiryDate: daysFromNow(22), // ใกล้หมดอายุ
+      insuranceProvider: 'ทิพยประกันภัย (ชั้น 1)',
+    },
+    {
+      code: 'CAR-003',
+      taxExpiryDate: daysFromNow(180),
+      actExpiryDate: daysFromNow(180),
+      insuranceExpiryDate: daysFromNow(-5), // หมดอายุแล้ว
+      insuranceProvider: 'เมืองไทยประกันภัย (ชั้น 2+)',
+    },
+    {
+      code: 'MOTO-001',
+      taxExpiryDate: daysFromNow(20), // ใกล้หมดอายุ
+      actExpiryDate: daysFromNow(20),
+      insuranceExpiryDate: daysFromNow(200),
+      insuranceProvider: 'พ.ร.บ. คุ้มครองผู้ประสบภัยจากรถ',
+    },
+  ];
+
+  for (const item of expirySamples) {
+    await prisma.vehicle.updateMany({
+      where: { code: item.code },
+      data: {
+        taxExpiryDate: item.taxExpiryDate,
+        actExpiryDate: item.actExpiryDate,
+        insuranceExpiryDate: item.insuranceExpiryDate,
+        insuranceProvider: item.insuranceProvider,
+      },
+    });
+  }
+  console.log('✅ อัปเดตข้อมูลตัวอย่างวันหมดอายุ พ.ร.บ./ภาษี/ประกันภัย เรียบร้อย');
+
+  // ─────────────────────────── กฎสิทธิ์การจองเริ่มต้น (BookingPolicy) ───────────────────────────
+  await prisma.bookingPolicy.upsert({
+    where: { id: 'default' },
+    update: {},
+    create: {
+      id: 'default',
+      studentCanBookCar: false,
+      studentRequireAdvisor: true,
+      maxAdvanceBookingDays: 30,
+      maxBookingDurationHours: 72,
+      expiryAlertDays: 30,
+    },
+  });
+  console.log('✅ ตั้งค่ากฎสิทธิ์การจองเริ่มต้น (BookingPolicy) เรียบร้อย');
+
   const counts = {
     users: await prisma.user.count(),
     vehicles: await prisma.vehicle.count(),
+    drivers: await prisma.driver.count(),
   };
   console.log('📊 สรุปข้อมูลในฐานข้อมูล:', counts);
 }

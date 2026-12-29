@@ -28,16 +28,21 @@
 - `/` — หน้าหลัก: แสดงภาพรวมสถานะรถพร้อมใช้แบบเรียลไทม์ + การ์ดรถทั้งหมด + ตัวกรองประเภท/ยี่ห้อ/สีสถานะ
 - `/vehicles/[id]` — หน้ารายละเอียดรถแต่ละคัน + ตารางคิวการใช้งาน + ปุ่มกดจองรถ
 - `/schedule` — ตารางการใช้รถรายวัน/รายสัปดาห์ (เห็นภาพรวมว่ารถคันไหนว่างหรือถูกจองช่วงเวลาใด)
-- `/bookings` — ตรวจสอบสถานะคำขอจองและประวัติการจอง (ค้นหาด้วยชื่อ/รหัสการจอง/เบอร์โทร)
+- `/bookings` — ตรวจสอบสถานะคำขอจองและประวัติการจอง (ค้นหาด้วยชื่อ/รหัสการจอง/เบอร์โทร) แสดงพนักงานขับรถที่ได้รับมอบหมาย และปุ่มพิมพ์ใบขอใช้รถ
+- `/bookings/[id]/print` — **ใบขออนุญาตใช้รถส่วนกลาง (A4 Print View / Save as PDF)** รองรับทั้งผู้ขอใช้ที่เป็นเจ้าของใบจองและ Admin พร้อมช่องลงนาม 3 ระดับ
 
 ### B. ฝั่งระบบหลังบ้าน (Admin Portal — Fleet Management)
 - `/admin/login` — หน้าเข้าสู่ระบบผู้ดูแลยานพาหนะ
-- `/admin` — แดชบอร์ดสรุปภาพรวม (KPI สถานะรถ, คำขอรออนุมัติ, รถที่ต้องคืนวันนี้)
-- `/admin/vehicles/cars` — **ระบบจัดการรถยนต์โดยเฉพาะ** (รถตู้, รถเก๋ง Honda, รถกระบะ/SUV Toyota)
-- `/admin/vehicles/motorcycles` — **ระบบจัดการรถมอเตอร์ไซค์โดยเฉพาะ** (Honda Wave และรถจักรยานยนต์ส่วนกลาง)
-- `/admin/bookings` — จัดการคำขอจอง (อนุมัติ / ปฏิเสธ / บันทึกการออกรถ-คืนรถ) พร้อม Badge ประเภทผู้จอง
+- `/admin` — แดชบอร์ดสรุปภาพรวม (KPI สถานะรถ, คำขอรออนุมัติ, รถที่ต้องคืนวันนี้, แจ้งเตือนรถใกล้ถึงรอบ/เลยรอบเช็คระยะ, แจ้งเตือนเอกสาร พ.ร.บ./ภาษี/ประกันหมดอายุ, แถบ Export รายงาน Excel และสถานะ/ปุ่มทดสอบแจ้งเตือน LINE)
+- `/admin/analytics` — **สถิติและรายงาน (Analytics)** กราฟแท่งรายเดือน (จำนวนเที่ยว/ระยะทาง, ค่าน้ำมัน vs ค่าซ่อม), สัดส่วนกลุ่มผู้ใช้ และ Top 5 แผนก/รถที่ใช้งานหนัก
+- `/admin/vehicles/cars` — **ระบบจัดการรถยนต์โดยเฉพาะ** (รถตู้, รถเก๋ง Honda, รถกระบะ/SUV Toyota + รอบเช็คระยะ + วันหมดอายุเอกสารรถ + อัปโหลดรูปรถจริง + QR Code รายคัน)
+- `/admin/vehicles/motorcycles` — **ระบบจัดการรถมอเตอร์ไซค์โดยเฉพาะ** (Honda Wave และรถจักรยานยนต์ส่วนกลาง + รอบเช็คระยะ + วันหมดอายุเอกสารรถ + อัปโหลดรูปรถจริง + QR Code รายคัน)
+- `/admin/vehicles/qr` — **ป้าย QR Code ประจำรถ** (พิมพ์ป้ายติดกระจกรถ 4 ป้าย/หน้า A4 หรือป้ายคล้องพวงกุญแจ 9 ป้าย/หน้า A4)
+- `/admin/drivers` — **ระบบจัดการพนักงานขับรถ** (เพิ่ม/แก้ไข/เปิด-ปิดการใช้งาน, ตรวจสอบคิวชน และแสดงจำนวนงานที่รับผิดชอบ)
+- `/admin/bookings` — จัดการคำขอจอง (อนุมัติ / ปฏิเสธ / มอบหมายคนขับพร้อมเช็กคิวว่าง / Modal ออกรถ-รับคืนรถบันทึกเลขไมล์-น้ำมัน-ค่าน้ำมัน / แสดงครูผู้รับรอง / พิมพ์ใบขอใช้รถ / Export Excel) พร้อม Badge ประเภทผู้จอง
 - `/admin/users` — **จัดการผู้ใช้งาน** (แท็บทั้งหมด/นักเรียน/ครู/ผู้เชี่ยวชาญ, เพิ่ม/แก้ไข/เปิด-ปิด/รีเซ็ตรหัสผ่าน)
-- `/admin/maintenance` — ระบบแจ้งซ่อมและบันทึกประวัติการซ่อมบำรุง (สลับสถานะรถเป็นสีแดง/เขียวอัตโนมัติ)
+- `/admin/maintenance` — ระบบแจ้งซ่อมและบันทึกประวัติการซ่อมบำรุง (สลับสถานะรถเป็นสีแดง/เขียวอัตโนมัติ + แถบแจ้งเตือนรถใกล้ถึงรอบ/เลยรอบเช็คระยะ + ตัวเลือกรีเซ็ต `lastServiceMileage` ตอนปิดงานซ่อม)
+- `/admin/settings` — **ตั้งค่าระบบและกฎสิทธิ์การจอง (`BookingPolicy`)** + การ์ดทดสอบ LINE Messaging API
 
 ---
 
@@ -87,8 +92,10 @@ enum BookingStatus {
 }
 ```
 
-- **Vehicle**: `id`, `code`, `name`, `brand` (Toyota, Honda, etc.), `model` (Commuter, Wave 125i, City, Revo), `plateNumber`, `group` (`CAR` | `MOTORCYCLE`), `subType` (`VAN` | `SEDAN` | `PICKUP` | `UNDERBONE`), `seats`, `mileage`, `status` (`VehicleStatus`), `imageUrl`, `note`, `createdAt`, `updatedAt`
-- **Booking**: `id`, `bookingCode`, `vehicleId`, `requesterName`, `department`, `phone`, `destination`, `purpose`, `needDriver`, `startTime`, `endTime`, `status` (`BookingStatus`), `adminNote`, `createdAt`
+- **Vehicle**: `id`, `code`, `name`, `brand` (Toyota, Honda, etc.), `model` (Commuter, Wave 125i, City, Revo), `plateNumber`, `group` (`CAR` | `MOTORCYCLE`), `subType` (`VAN` | `SEDAN` | `PICKUP` | `UNDERBONE`), `seats`, `mileage`, `serviceIntervalKm`, `lastServiceMileage`, `taxExpiryDate`, `actExpiryDate`, `insuranceExpiryDate`, `insuranceProvider`, `status` (`VehicleStatus`), `imageUrl`, `note`, `createdAt`, `updatedAt`
+- **Driver**: `id`, `code` (`DRV-001`), `fullName`, `phone`, `licenseNo`, `licenseType`, `isActive`, `note`, `createdAt`, `updatedAt`
+- **Booking**: `id`, `bookingCode`, `vehicleId`, `userId`, `driverId`, `userType`, `requesterName`, `department`, `phone`, `advisorName`, `destination`, `purpose`, `needDriver`, `startTime`, `endTime`, `status` (`BookingStatus`), `adminNote`, `startMileage`, `endMileage`, `distanceKm`, `checkoutFuelLevel`, `checkinFuelLevel`, `fuelCost`, `checkoutNote`, `checkinNote`, `checkedOutAt`, `checkedInAt`, `createdAt`
+- **BookingPolicy**: `id` (`"default"`), `studentCanBookCar`, `studentRequireAdvisor`, `maxAdvanceBookingDays`, `maxBookingDurationHours`, `expiryAlertDays`, `updatedAt`
 - **MaintenanceLog**: `id`, `vehicleId`, `issueTitle`, `description`, `cost`, `startedAt`, `completedAt`, `isResolved`
 
 ---
@@ -103,19 +110,33 @@ src/
 │   │   ├── vehicles/[id]/page.tsx
 │   │   ├── schedule/page.tsx
 │   │   └── bookings/page.tsx
+│   ├── bookings/[id]/print/    # ใบขออนุญาตใช้รถราชการ (A4 Print View / PDF)
 │   ├── admin/                  # Layout ฝั่งหลังบ้าน (Sidebar Navigation)
 │   │   ├── layout.tsx
 │   │   ├── login/page.tsx
-│   │   ├── page.tsx            # Dashboard
+│   │   ├── page.tsx            # Dashboard + แจ้งเตือนเช็คระยะ/เอกสาร + Export Excel + LINE
+│   │   ├── analytics/page.tsx  # กราฟสถิติและรายงาน (Recharts)
+│   │   ├── settings/page.tsx   # ตั้งค่า BookingPolicy + LINE Notify
 │   │   ├── vehicles/
 │   │   │   ├── cars/page.tsx         # จัดการรถยนต์ (ตู้, Honda, Toyota)
-│   │   │   └── motorcycles/page.tsx  # จัดการรถมอเตอร์ไซค์ (Honda Wave)
+│   │   │   ├── motorcycles/page.tsx  # จัดการรถมอเตอร์ไซค์ (Honda Wave)
+│   │   │   └── qr/page.tsx           # ป้าย QR Code ประจำรถ (ติดรถ/พวงกุญแจ A4)
+│   │   ├── drivers/page.tsx          # จัดการพนักงานขับรถ
 │   │   ├── bookings/page.tsx
+│   │   ├── users/page.tsx
 │   │   └── maintenance/page.tsx
 │   └── api/                    # REST Route Handlers
+│       ├── health/                   # Health check (PostgreSQL SELECT 1)
 │       ├── vehicles/
-│       ├── bookings/
+│       ├── drivers/
+│       ├── bookings/                 # Serializable transaction ป้องกัน Race Condition
 │       ├── maintenance/
+│       ├── analytics/                # สถิติรายปี/รายเดือน (Admin)
+│       ├── settings/policy/          # อ่าน/แก้ไข BookingPolicy
+│       ├── notifications/line/test/  # ทดสอบแจ้งเตือน LINE Messaging API (Flex)
+│       ├── uploads/vehicle-image/    # อัปโหลดรูปถ่ายรถจริง (JPG/PNG/WebP ≤ 5MB)
+│       ├── reports/export/     # Export รายงาน Excel (.xlsx 3 ชีต)
+│       ├── users/
 │       └── auth/
 ├── components/
 │   ├── ui/                     # Matte Gray Primitives (Button, Card, Badge, Modal)

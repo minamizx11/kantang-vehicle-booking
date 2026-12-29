@@ -10,6 +10,7 @@ import {
   Navigation,
   Pencil,
   Plus,
+  QrCode,
   Search,
   SearchX,
   Trash2,
@@ -29,6 +30,8 @@ import {
 } from '@/components/ui/StatusBadge';
 import { useToast } from '@/components/ui/Toast';
 import {
+  DOC_EXPIRY_CONFIG,
+  getVehicleDocumentChecks,
   VEHICLE_STATUS_CONFIG,
   VEHICLE_STATUS_ORDER,
   VEHICLE_SUBTYPE_CONFIG,
@@ -42,6 +45,7 @@ import type {
 import { cn } from '@/lib/utils';
 import { QuickStatusSwitcher } from './QuickStatusSwitcher';
 import { VehicleFormModal } from './VehicleFormModal';
+import { VehicleQrModal } from './VehicleQrModal';
 
 type StatusFilter = 'ALL' | VehicleStatus;
 
@@ -144,6 +148,7 @@ export function VehicleManager({
   const [deleteTarget, setDeleteTarget] = useState<VehicleView | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [qrTarget, setQrTarget] = useState<VehicleView | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const counts = useMemo(() => {
@@ -413,6 +418,13 @@ export function VehicleManager({
                 <tbody className="divide-y divide-matte-border">
                   {filtered.map((vehicle) => {
                     const specs = specLines(vehicle);
+                    const docCheck = getVehicleDocumentChecks(vehicle);
+                    const docTone =
+                      docCheck.worstStatus === 'EXPIRED'
+                        ? DOC_EXPIRY_CONFIG.EXPIRED
+                        : docCheck.worstStatus === 'EXPIRING_SOON'
+                          ? DOC_EXPIRY_CONFIG.EXPIRING_SOON
+                          : null;
                     return (
                       <tr key={vehicle.id} className="transition-colors hover:bg-matte-elevated/25">
                         <td className="table-td">
@@ -437,6 +449,14 @@ export function VehicleManager({
                                 {' · '}
                                 {VEHICLE_SUBTYPE_CONFIG[vehicle.subType].shortLabel}
                               </p>
+                              {docTone ? (
+                                <span
+                                  className="mt-1 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium"
+                                  style={toneStyle(docTone)}
+                                >
+                                  เอกสาร{docTone.label}
+                                </span>
+                              ) : null}
                             </div>
                           </div>
                         </td>
@@ -461,6 +481,15 @@ export function VehicleManager({
                         </td>
                         <td className="table-td">
                           <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setQrTarget(vehicle)}
+                              aria-label={`QR Code ${vehicle.name}`}
+                              title="ดู QR Code ประจำรถ"
+                              className={TABLE_ACTION_BUTTON}
+                            >
+                              <QrCode className="h-4 w-4" aria-hidden="true" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => openEdit(vehicle)}
@@ -560,10 +589,14 @@ export function VehicleManager({
                         />
                       </div>
 
-                      <div className="mt-4 grid grid-cols-2 gap-2">
+                      <div className="mt-4 grid grid-cols-3 gap-2">
+                        <Button variant="outline" onClick={() => setQrTarget(vehicle)}>
+                          <QrCode className="h-4 w-4" aria-hidden="true" />
+                          QR Code
+                        </Button>
                         <Button variant="outline" onClick={() => openEdit(vehicle)}>
                           <Pencil className="h-4 w-4" aria-hidden="true" />
-                          แก้ไขข้อมูล
+                          แก้ไข
                         </Button>
                         <Button
                           variant="outline"
@@ -574,7 +607,7 @@ export function VehicleManager({
                           style={toneStyle(VEHICLE_STATUS_CONFIG.MAINTENANCE)}
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          ลบรถคันนี้
+                          ลบ
                         </Button>
                       </div>
                     </div>
@@ -600,6 +633,9 @@ export function VehicleManager({
         vehicle={formState.vehicle}
         onSaved={handleSaved}
       />
+
+      {/* Modal QR Code รายคัน */}
+      <VehicleQrModal vehicle={qrTarget} onClose={() => setQrTarget(null)} />
 
       {/* Modal ยืนยันการลบ */}
       <Modal

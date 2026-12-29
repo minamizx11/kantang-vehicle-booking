@@ -33,6 +33,7 @@ import {
 import { UserTypeBadge } from '@/components/ui/UserTypeBadge';
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/auth';
+import { getBookingPolicy } from '@/lib/policy';
 import { serializeBooking, serializeVehicle } from '@/lib/serializers';
 import { affiliationOf } from '@/lib/user-config';
 import {
@@ -109,7 +110,7 @@ export default async function VehicleDetailPage({ params, searchParams }: PagePr
   });
   if (!vehicle) notFound();
 
-  const session = await getSession();
+  const [session, policy] = await Promise.all([getSession(), getBookingPolicy()]);
   const account = session
     ? await prisma.user.findUnique({
         where: { id: session.id },
@@ -437,7 +438,20 @@ export default async function VehicleDetailPage({ params, searchParams }: PagePr
               ) : null}
 
               <div className="mt-4">
-                <BookingLauncher vehicle={view} contact={contact} autoOpen={book === '1' && !isMaintenance} />
+                <BookingLauncher
+                  vehicle={view}
+                  contact={contact}
+                  policy={policy}
+                  autoOpen={book === '1' && !isMaintenance}
+                />
+              </div>
+
+              <div className="mt-3 rounded-xl border border-matte-border bg-matte-canvas/40 px-3.5 py-2.5 text-[11px] leading-relaxed text-matte-text-muted tabular-nums">
+                เงื่อนไขการจอง: จองล่วงหน้าได้ไม่เกิน {policy.maxAdvanceBookingDays} วัน ·
+                ต่อเนื่องไม่เกิน {policy.maxBookingDurationHours} ชั่วโมง
+                {contact.userType === 'STUDENT' && policy.studentRequireAdvisor
+                  ? ' · นักเรียน/นักศึกษาต้องระบุชื่อครูที่ปรึกษา/ผู้รับรอง'
+                  : ''}
               </div>
 
               {isMaintenance ? (

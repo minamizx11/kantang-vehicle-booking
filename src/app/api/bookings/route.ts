@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import {
   jsonError,
@@ -9,13 +9,24 @@ import {
   serverError,
   validationError,
 } from '@/lib/api-helpers';
-import { findConflictingBooking, generateBookingCode } from '@/lib/booking-utils';
+import { BLOCKING_BOOKING_STATUSES, generateBookingCode } from '@/lib/booking-utils';
 import { formatDateTimeRange } from '@/lib/date';
+import { notifyBookingCreated } from '@/lib/line-notify';
+import { getBookingPolicy } from '@/lib/policy';
 import { serializeBooking } from '@/lib/serializers';
 import { BOOKING_STATUSES } from '@/lib/types';
 import { bookingCreateSchema } from '@/lib/validations';
 
 export const dynamic = 'force-dynamic';
+
+class BookingConflictError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly payload: Record<string, unknown>,
+  ) {
+    super(String(payload.error ?? 'Conflict'));
+  }
+}
 
 /** GET /api/bookings — รายการจองทั้งหมดสำหรับผู้ดูแล พร้อมตัวกรอง */
 export async function GET(request: Request) {
@@ -35,7 +46,7 @@ export async function GET(request: Request) {
 
     const bookings = await prisma.booking.findMany({
       where,
-      include: { vehicle: true },
+      include: { vehicle: true, driver: true },
       orderBy: { createdAt: 'desc' },
       take: 300,
     });
@@ -45,7 +56,7 @@ export async function GET(request: Request) {
   }
 }
 
-/** POST /api/bookings — สร้างคำขอจองรถ (สาธารณะ) พร้อมตรวจสอบเวลาชนกัน */
+/** POST /api/bookings — สร้างคำขอจองรถ พร้อมบังคับใช้ BookingPolicy และป้องกัน Race Condition (Serializable) */
 export async function POST(request: Request) {
   const auth = await requireUserApi();
   if (auth.response) return auth.response;
@@ -61,21 +72,74 @@ export async function POST(request: Request) {
   const endTime = new Date(data.endTime);
 
   try {
-    const account = await prisma.user.findUnique({
-      where: { id: session.id },
-      select: { id: true, userType: true, isActive: true },
-    });
+    const [account, vehicle, policy] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.id },
+        select: { id: true, userType: true, isActive: true },
+      }),
+      prisma.vehicle.findUnique({ where: { id: data.vehicleId } }),
+      getBookingPolicy(),
+    ]);
+
     if (!account || !account.isActive) {
       return jsonError('ไม่พบบัญชีผู้ใช้งานหรือบัญชีถูกปิดการใช้งาน กรุณาติดต่อผู้ดูแลระบบ', 401);
     }
 
-    const vehicle = await prisma.vehicle.findUnique({ where: { id: data.vehicleId } });
     if (!vehicle) return jsonError('ไม่พบข้อมูลรถคันนี้ อาจถูกลบออกจากระบบแล้ว', 404);
 
     if (vehicle.status === 'MAINTENANCE') {
       return jsonError('รถคันนี้อยู่ระหว่างซ่อมบำรุง ยังไม่สามารถจองได้ในขณะนี้', 409, {
         code: 'VEHICLE_MAINTENANCE',
       });
+    }
+
+    // บังคับใช้กฎสิทธิ์การจองตาม BookingPolicy
+    if (account.userType === 'STUDENT' && !policy.studentCanBookCar && vehicle.group === 'CAR') {
+      return jsonError(
+        'นักเรียน/นักศึกษาไม่ได้รับอนุญาตให้จองรถยนต์ส่วนกลางตามนโยบายปัจจุบัน กรุณาจองรถมอเตอร์ไซค์หรือให้ครูผู้รับผิดชอบเป็นผู้ดำเนินการจอง',
+        403,
+        { code: 'STUDENT_CAR_FORBIDDEN' },
+      );
+    }
+
+    const normalizedAdvisor = data.advisorName?.trim() || null;
+    if (account.userType === 'STUDENT' && policy.studentRequireAdvisor && !normalizedAdvisor) {
+      return NextResponse.json(
+        {
+          error: 'นักเรียน/นักศึกษาต้องระบุชื่อครูที่ปรึกษาหรือครูผู้รับรองก่อนส่งคำขอจอง',
+          fieldErrors: {
+            advisorName: ['กรุณาระบุชื่อครูที่ปรึกษา / ครูผู้รับรอง'],
+          },
+        },
+        { status: 422 },
+      );
+    }
+
+    const nowMs = Date.now();
+    const advanceLimitMs = policy.maxAdvanceBookingDays * 24 * 60 * 60 * 1000;
+    if (startTime.getTime() - nowMs > advanceLimitMs) {
+      return NextResponse.json(
+        {
+          error: `จองล่วงหน้าได้ไม่เกิน ${policy.maxAdvanceBookingDays} วันตามนโยบายปัจจุบัน`,
+          fieldErrors: {
+            startTime: [`จองล่วงหน้าได้ไม่เกิน ${policy.maxAdvanceBookingDays} วัน`],
+          },
+        },
+        { status: 422 },
+      );
+    }
+
+    const durationLimitMs = policy.maxBookingDurationHours * 60 * 60 * 1000;
+    if (endTime.getTime() - startTime.getTime() > durationLimitMs) {
+      return NextResponse.json(
+        {
+          error: `จองต่อเนื่องได้ครั้งละไม่เกิน ${policy.maxBookingDurationHours} ชั่วโมงตามนโยบายปัจจุบัน`,
+          fieldErrors: {
+            endTime: [`จองต่อเนื่องได้ครั้งละไม่เกิน ${policy.maxBookingDurationHours} ชั่วโมง`],
+          },
+        },
+        { status: 422 },
+      );
     }
 
     if (data.needDriver && !vehicle.needDriverAvailable) {
@@ -88,52 +152,90 @@ export async function POST(request: Request) {
       );
     }
 
-    const conflict = await findConflictingBooking({
-      vehicleId: vehicle.id,
-      startTime,
-      endTime,
-    });
-    if (conflict) {
-      return jsonError(
-        `ช่วงเวลาที่เลือกทับซ้อนกับรายการจอง ${conflict.bookingCode} (${formatDateTimeRange(
-          conflict.startTime,
-          conflict.endTime,
-        )}) กรุณาเลือกช่วงเวลาอื่น`,
-        409,
-        {
-          code: 'BOOKING_CONFLICT',
-          conflict: {
-            bookingCode: conflict.bookingCode,
-            startTime: conflict.startTime.toISOString(),
-            endTime: conflict.endTime.toISOString(),
-            status: conflict.status,
+    const bookingCode = await generateBookingCode();
+
+    // ใช้ Serializable Transaction + Retry เพื่อป้องกัน Race Condition กรณีกดจองเวลาเดียวกันพร้อมกัน
+    let created = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        created = await prisma.$transaction(
+          async (tx) => {
+            const conflict = await tx.booking.findFirst({
+              where: {
+                vehicleId: vehicle.id,
+                status: { in: BLOCKING_BOOKING_STATUSES },
+                startTime: { lt: endTime },
+                endTime: { gt: startTime },
+              },
+              orderBy: { startTime: 'asc' },
+              select: { bookingCode: true, startTime: true, endTime: true, status: true },
+            });
+
+            if (conflict) {
+              throw new BookingConflictError(409, {
+                error: `ช่วงเวลาที่เลือกทับซ้อนกับรายการจอง ${conflict.bookingCode} (${formatDateTimeRange(
+                  conflict.startTime,
+                  conflict.endTime,
+                )}) กรุณาเลือกช่วงเวลาอื่น`,
+                code: 'BOOKING_CONFLICT',
+                conflict: {
+                  bookingCode: conflict.bookingCode,
+                  startTime: conflict.startTime.toISOString(),
+                  endTime: conflict.endTime.toISOString(),
+                  status: conflict.status,
+                },
+              });
+            }
+
+            return tx.booking.create({
+              data: {
+                bookingCode,
+                vehicleId: vehicle.id,
+                userId: account.id,
+                userType: account.userType,
+                requesterName: data.requesterName,
+                department: data.department,
+                phone: data.phone,
+                advisorName: account.userType === 'STUDENT' ? normalizedAdvisor : normalizedAdvisor,
+                destination: data.destination,
+                purpose: data.purpose,
+                needDriver: data.needDriver,
+                startTime,
+                endTime,
+                status: 'PENDING',
+              },
+              include: { vehicle: true, driver: true },
+            });
           },
-        },
-      );
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        );
+        break;
+      } catch (err) {
+        if (err instanceof BookingConflictError) {
+          return NextResponse.json(err.payload, { status: err.status });
+        }
+        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2034') {
+          if (attempt === 2) {
+            return jsonError(
+              'มีรายการจองรถคันนี้เข้ามาพร้อมกันในช่วงเวลาเดียวกัน กรุณาตรวจสอบตารางเวลาแล้วลองใหม่อีกครั้ง',
+              409,
+              { code: 'SERIALIZATION_CONFLICT' },
+            );
+          }
+          continue;
+        }
+        throw err;
+      }
     }
 
-    const bookingCode = await generateBookingCode();
-    const created = await prisma.booking.create({
-      data: {
-        bookingCode,
-        vehicleId: vehicle.id,
-        userId: account.id,
-        // บันทึกประเภทผู้ใช้จากบัญชีอัตโนมัติ (snapshot ณ วันที่จอง)
-        userType: account.userType,
-        requesterName: data.requesterName,
-        department: data.department,
-        phone: data.phone,
-        destination: data.destination,
-        purpose: data.purpose,
-        needDriver: data.needDriver,
-        startTime,
-        endTime,
-        status: 'PENDING',
-      },
-      include: { vehicle: true },
-    });
+    if (!created) {
+      return jsonError('ไม่สามารถสร้างคำขอจองได้ กรุณาลองใหม่อีกครั้ง', 409);
+    }
 
-    return NextResponse.json({ booking: serializeBooking(created) }, { status: 201 });
+    const serialized = serializeBooking(created);
+    void notifyBookingCreated(serialized).catch(() => {});
+
+    return NextResponse.json({ booking: serialized }, { status: 201 });
   } catch (error) {
     return serverError('POST /api/bookings', error);
   }

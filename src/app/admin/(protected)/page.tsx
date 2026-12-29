@@ -14,6 +14,10 @@ import {
 } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { DocumentExpiryBanner } from '@/components/admin/DocumentExpiryBanner';
+import { LineNotifyCard } from '@/components/admin/LineNotifyCard';
+import { ReportExportBar } from '@/components/admin/ReportExportBar';
+import { ServiceAlertBanner } from '@/components/admin/ServiceAlertBanner';
 import {
   BookingStatusBadge,
   StatusDot,
@@ -21,7 +25,10 @@ import {
   toneStyle,
 } from '@/components/ui/StatusBadge';
 import { buttonStyles } from '@/components/ui/Button';
+import { getLineConfigStatus } from '@/lib/line-notify';
+import { getBookingPolicy } from '@/lib/policy';
 import { prisma } from '@/lib/prisma';
+import { serializeVehicle } from '@/lib/serializers';
 import {
   BOOKING_STATUS_CONFIG,
   VEHICLE_STATUS_CONFIG,
@@ -112,7 +119,7 @@ export default async function AdminDashboardPage() {
   const todayStart = bangkokDayStart(today);
   const todayEnd = bangkokDayStart(addDaysKey(today, 1));
 
-  const [vehicles, pendingCount, pendingBookings, inProgressBookings, openLogs, bookingGroups] =
+  const [vehicles, pendingCount, pendingBookings, inProgressBookings, openLogs, bookingGroups, policy] =
     await Promise.all([
       prisma.vehicle.findMany({ orderBy: [{ group: 'asc' }, { code: 'asc' }] }),
       prisma.booking.count({ where: { status: 'PENDING' } }),
@@ -135,7 +142,10 @@ export default async function AdminDashboardPage() {
         take: 5,
       }),
       prisma.booking.groupBy({ by: ['status'], _count: { _all: true } }),
+      getBookingPolicy(),
     ]);
+
+  const serializedVehicles = vehicles.map(serializeVehicle);
 
   const totalVehicles = vehicles.length;
   const counts: Record<VehicleStatus, number> = { AVAILABLE: 0, IN_USE: 0, MAINTENANCE: 0 };
@@ -223,6 +233,18 @@ export default async function AdminDashboardPage() {
           tone={BOOKING_STATUS_CONFIG.PENDING}
         />
       </section>
+
+      {/* แจ้งเตือนรถใกล้ถึงรอบ / เลยรอบเช็คระยะ และเอกสารรถหมดอายุ */}
+      <div className="mt-5 space-y-4">
+        <ServiceAlertBanner vehicles={serializedVehicles} />
+        <DocumentExpiryBanner vehicles={serializedVehicles} alertDays={policy.expiryAlertDays} />
+      </div>
+
+      {/* ส่งออกรายงาน Excel ประจำเดือน */}
+      <ReportExportBar className="mt-5" />
+
+      {/* สถานะการแจ้งเตือน LINE Messaging API */}
+      <LineNotifyCard configured={getLineConfigStatus().configured} className="mt-4" />
 
       {/* คำขอรออนุมัติ + กำลังใช้งาน */}
       <div className="mt-6 grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">

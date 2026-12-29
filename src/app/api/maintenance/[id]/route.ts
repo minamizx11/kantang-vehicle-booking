@@ -21,7 +21,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   if (!parsed.success) return validationError(parsed.error);
 
   try {
-    const log = await prisma.maintenanceLog.findUnique({ where: { id } });
+    const log = await prisma.maintenanceLog.findUnique({
+      where: { id },
+      include: { vehicle: true },
+    });
     if (!log) return jsonError('ไม่พบรายการแจ้งซ่อมนี้', 404);
     if (log.isResolved) return jsonError('รายการซ่อมนี้ปิดงานไปแล้ว', 409);
 
@@ -30,11 +33,15 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       where: { vehicleId: log.vehicleId, status: 'IN_PROGRESS' },
     });
     const nextVehicleStatus = activeBookings > 0 ? 'IN_USE' : 'AVAILABLE';
+    const resetServiceMileage = Boolean(parsed.data.resetServiceMileage);
 
     const updated = await prisma.$transaction(async (tx) => {
       await tx.vehicle.update({
         where: { id: log.vehicleId },
-        data: { status: nextVehicleStatus },
+        data: {
+          status: nextVehicleStatus,
+          ...(resetServiceMileage ? { lastServiceMileage: log.vehicle.mileage } : {}),
+        },
       });
       return tx.maintenanceLog.update({
         where: { id },

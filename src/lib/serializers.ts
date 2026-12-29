@@ -1,7 +1,10 @@
-import type { Booking, MaintenanceLog, User, Vehicle } from '@prisma/client';
+import type { Booking, BookingPolicy, Driver, MaintenanceLog, User, Vehicle } from '@prisma/client';
 import type {
+  BookingPolicyView,
   BookingStatus,
   BookingView,
+  DriverView,
+  FuelLevel,
   MaintenanceView,
   UserRole,
   UserType,
@@ -11,6 +14,45 @@ import type {
   VehicleSubType,
   VehicleView,
 } from './types';
+
+export function serializeBookingPolicy(policy: BookingPolicy): BookingPolicyView {
+  return {
+    id: policy.id,
+    studentCanBookCar: policy.studentCanBookCar,
+    studentRequireAdvisor: policy.studentRequireAdvisor,
+    maxAdvanceBookingDays: policy.maxAdvanceBookingDays,
+    maxBookingDurationHours: policy.maxBookingDurationHours,
+    expiryAlertDays: policy.expiryAlertDays,
+    updatedAt: policy.updatedAt.toISOString(),
+  };
+}
+
+export function serializeDriver(
+  driver: Driver & { _count?: { bookings?: number } },
+  extra?: {
+    bookingCount?: number;
+    activeBookingCount?: number;
+    isAvailable?: boolean;
+    conflictBookingCode?: string | null;
+  },
+): DriverView {
+  return {
+    id: driver.id,
+    code: driver.code,
+    fullName: driver.fullName,
+    phone: driver.phone,
+    licenseNo: driver.licenseNo,
+    licenseType: driver.licenseType,
+    isActive: driver.isActive,
+    note: driver.note,
+    createdAt: driver.createdAt.toISOString(),
+    updatedAt: driver.updatedAt.toISOString(),
+    bookingCount: extra?.bookingCount ?? driver._count?.bookings,
+    activeBookingCount: extra?.activeBookingCount,
+    isAvailable: extra?.isAvailable,
+    conflictBookingCode: extra?.conflictBookingCode,
+  };
+}
 
 export function serializeVehicle(vehicle: Vehicle): VehicleView {
   return {
@@ -28,6 +70,14 @@ export function serializeVehicle(vehicle: Vehicle): VehicleView {
     cc: vehicle.cc,
     helmets: vehicle.helmets,
     mileage: vehicle.mileage,
+    serviceIntervalKm: vehicle.serviceIntervalKm,
+    lastServiceMileage: vehicle.lastServiceMileage,
+    taxExpiryDate: vehicle.taxExpiryDate ? vehicle.taxExpiryDate.toISOString() : null,
+    actExpiryDate: vehicle.actExpiryDate ? vehicle.actExpiryDate.toISOString() : null,
+    insuranceExpiryDate: vehicle.insuranceExpiryDate
+      ? vehicle.insuranceExpiryDate.toISOString()
+      : null,
+    insuranceProvider: vehicle.insuranceProvider,
     status: vehicle.status as VehicleStatus,
     imageUrl: vehicle.imageUrl,
     note: vehicle.note,
@@ -37,16 +87,20 @@ export function serializeVehicle(vehicle: Vehicle): VehicleView {
   };
 }
 
-export function serializeBooking(booking: Booking & { vehicle?: Vehicle | null }): BookingView {
+export function serializeBooking(
+  booking: Booking & { vehicle?: Vehicle | null; driver?: Driver | null },
+): BookingView {
   return {
     id: booking.id,
     bookingCode: booking.bookingCode,
     vehicleId: booking.vehicleId,
     userId: booking.userId,
+    driverId: booking.driverId,
     userType: (booking.userType as UserType | null) ?? null,
     requesterName: booking.requesterName,
     department: booking.department,
     phone: booking.phone,
+    advisorName: booking.advisorName,
     destination: booking.destination,
     purpose: booking.purpose,
     needDriver: booking.needDriver,
@@ -54,9 +108,20 @@ export function serializeBooking(booking: Booking & { vehicle?: Vehicle | null }
     endTime: booking.endTime.toISOString(),
     status: booking.status as BookingStatus,
     adminNote: booking.adminNote,
+    startMileage: booking.startMileage,
+    endMileage: booking.endMileage,
+    distanceKm: booking.distanceKm,
+    checkoutFuelLevel: (booking.checkoutFuelLevel as FuelLevel | null) ?? null,
+    checkinFuelLevel: (booking.checkinFuelLevel as FuelLevel | null) ?? null,
+    fuelCost: booking.fuelCost,
+    checkoutNote: booking.checkoutNote,
+    checkinNote: booking.checkinNote,
+    checkedOutAt: booking.checkedOutAt ? booking.checkedOutAt.toISOString() : null,
+    checkedInAt: booking.checkedInAt ? booking.checkedInAt.toISOString() : null,
     createdAt: booking.createdAt.toISOString(),
     updatedAt: booking.updatedAt.toISOString(),
     vehicle: booking.vehicle ? serializeVehicle(booking.vehicle) : undefined,
+    driver: booking.driver ? serializeDriver(booking.driver) : booking.driver === null ? null : undefined,
   };
 }
 

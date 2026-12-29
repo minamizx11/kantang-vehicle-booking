@@ -19,7 +19,44 @@ export const BOOKING_STATUSES = [
 ] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
+export const FUEL_LEVELS = ['FULL', 'THREE_QUARTERS', 'HALF', 'QUARTER', 'LOW'] as const;
+export type FuelLevel = (typeof FUEL_LEVELS)[number];
+
+export const SERVICE_ALERT_STATUSES = ['OK', 'DUE_SOON', 'OVERDUE'] as const;
+export type ServiceAlertStatus = (typeof SERVICE_ALERT_STATUSES)[number];
+
+export const DOC_EXPIRY_STATUSES = ['VALID', 'EXPIRING_SOON', 'EXPIRED', 'UNSET'] as const;
+export type DocExpiryStatus = (typeof DOC_EXPIRY_STATUSES)[number];
+
+export interface BookingPolicyView {
+  id: string;
+  studentCanBookCar: boolean;
+  studentRequireAdvisor: boolean;
+  maxAdvanceBookingDays: number;
+  maxBookingDurationHours: number;
+  expiryAlertDays: number;
+  updatedAt: string;
+}
+
 export type VehicleTypeFilter = 'all' | 'van' | 'car' | 'motorcycle';
+
+export interface DriverView {
+  id: string;
+  code: string;
+  fullName: string;
+  phone: string;
+  licenseNo: string | null;
+  licenseType: string | null;
+  isActive: boolean;
+  note: string | null;
+  createdAt: string;
+  updatedAt: string;
+  bookingCount?: number;
+  activeBookingCount?: number;
+  /** ใช้เมื่อส่งพารามิเตอร์ availableStart/availableEnd */
+  isAvailable?: boolean;
+  conflictBookingCode?: string | null;
+}
 
 export interface VehicleView {
   id: string;
@@ -36,6 +73,12 @@ export interface VehicleView {
   cc: number | null;
   helmets: number | null;
   mileage: number;
+  serviceIntervalKm: number;
+  lastServiceMileage: number;
+  taxExpiryDate: string | null;
+  actExpiryDate: string | null;
+  insuranceExpiryDate: string | null;
+  insuranceProvider: string | null;
   status: VehicleStatus;
   imageUrl: string | null;
   note: string | null;
@@ -49,10 +92,12 @@ export interface BookingView {
   bookingCode: string;
   vehicleId: string;
   userId: string | null;
+  driverId: string | null;
   userType: UserType | null;
   requesterName: string;
   department: string;
   phone: string;
+  advisorName: string | null;
   destination: string;
   purpose: string;
   needDriver: boolean;
@@ -60,9 +105,20 @@ export interface BookingView {
   endTime: string;
   status: BookingStatus;
   adminNote: string | null;
+  startMileage: number | null;
+  endMileage: number | null;
+  distanceKm: number | null;
+  checkoutFuelLevel: FuelLevel | null;
+  checkinFuelLevel: FuelLevel | null;
+  fuelCost: number | null;
+  checkoutNote: string | null;
+  checkinNote: string | null;
+  checkedOutAt: string | null;
+  checkedInAt: string | null;
   createdAt: string;
   updatedAt: string;
   vehicle?: VehicleView;
+  driver?: DriverView | null;
 }
 
 export interface MaintenanceView {

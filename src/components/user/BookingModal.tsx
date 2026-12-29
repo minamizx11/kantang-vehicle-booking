@@ -30,7 +30,7 @@ import {
   formatDuration,
   toBangkokLocalInput,
 } from '@/lib/date';
-import type { BookingContact, BookingView, VehicleView } from '@/lib/types';
+import type { BookingContact, BookingPolicyView, BookingView, VehicleView } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 interface BookingModalProps {
@@ -39,12 +39,14 @@ interface BookingModalProps {
   vehicle: VehicleView;
   /** ข้อมูลบัญชีที่ล็อกอินอยู่ สำหรับ Auto-fill ฟอร์มจองรถ */
   contact?: BookingContact | null;
+  policy?: BookingPolicyView | null;
 }
 
 interface FormState {
   requesterName: string;
   department: string;
   phone: string;
+  advisorName: string;
   destination: string;
   purpose: string;
   needDriver: boolean;
@@ -56,6 +58,7 @@ const EMPTY_FORM: FormState = {
   requesterName: '',
   department: '',
   phone: '',
+  advisorName: '',
   destination: '',
   purpose: '',
   needDriver: false,
@@ -68,7 +71,7 @@ function FieldError({ message }: { message?: string }) {
   return <p className="mt-1.5 text-xs leading-relaxed text-[#F87171]">{message}</p>;
 }
 
-export function BookingModal({ open, onClose, vehicle, contact }: BookingModalProps) {
+export function BookingModal({ open, onClose, vehicle, contact, policy }: BookingModalProps) {
   const router = useRouter();
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -97,6 +100,10 @@ export function BookingModal({ open, onClose, vehicle, contact }: BookingModalPr
 
   const errorTone = BOOKING_STATUS_CONFIG.REJECTED;
   const isMoto = vehicle.group === 'MOTORCYCLE';
+  const isStudent = contact?.userType === 'STUDENT';
+  const requireAdvisor = Boolean(isStudent && (policy ? policy.studentRequireAdvisor : true));
+  const maxAdvanceDays = policy?.maxAdvanceBookingDays ?? 30;
+  const maxDurationHours = policy?.maxBookingDurationHours ?? 72;
 
   const durationLabel = useMemo(() => {
     const startISO = bangkokLocalInputToISO(form.startLocal);
@@ -129,6 +136,9 @@ export function BookingModal({ open, onClose, vehicle, contact }: BookingModalPr
     }
     if (form.destination.trim().length < 2) next.destination = 'กรุณาระบุจุดหมายปลายทาง';
     if (form.purpose.trim().length < 2) next.purpose = 'กรุณาระบุวัตถุประสงค์การใช้งาน';
+    if (requireAdvisor && form.advisorName.trim().length < 2) {
+      next.advisorName = 'กรุณาระบุชื่อครูที่ปรึกษา / ครูผู้รับรอง';
+    }
 
     const startISO = bangkokLocalInputToISO(form.startLocal);
     const endISO = bangkokLocalInputToISO(form.endLocal);
@@ -170,6 +180,7 @@ export function BookingModal({ open, onClose, vehicle, contact }: BookingModalPr
           requesterName: form.requesterName.trim(),
           department: form.department.trim(),
           phone: form.phone.trim(),
+          advisorName: isStudent ? form.advisorName.trim() || null : null,
           destination: form.destination.trim(),
           purpose: form.purpose.trim(),
           needDriver: isMoto ? false : form.needDriver,
@@ -375,7 +386,9 @@ export function BookingModal({ open, onClose, vehicle, contact }: BookingModalPr
                   <span className="font-inter font-semibold tabular-nums text-matte-text-primary">{durationLabel}</span>
                 </span>
               ) : null}
-              <span>จองล่วงหน้าได้ครั้งละไม่เกิน 7 วัน</span>
+              <span className="tabular-nums">
+                จองล่วงหน้าไม่เกิน {maxAdvanceDays} วัน · ต่อเนื่องไม่เกิน {maxDurationHours} ชั่วโมง
+              </span>
             </div>
           </fieldset>
 
@@ -491,6 +504,25 @@ export function BookingModal({ open, onClose, vehicle, contact }: BookingModalPr
                 </div>
                 <FieldError message={errors.destination} />
               </div>
+              {isStudent ? (
+                <div className="sm:col-span-2">
+                  <label htmlFor="booking-advisor" className="label-base">
+                    ชื่อครูที่ปรึกษา / ครูผู้รับรอง{' '}
+                    {requireAdvisor ? <span className="text-[#F87171]">*</span> : null}
+                  </label>
+                  <input
+                    id="booking-advisor"
+                    type="text"
+                    value={form.advisorName}
+                    onChange={(event) => updateField('advisorName', event.target.value)}
+                    placeholder="เช่น ครูสมชาย ใจดี (แผนกวิชาช่างยนต์)"
+                    maxLength={100}
+                    className={cn('input-base', errors.advisorName && 'border-[#EF4444]')}
+                    aria-invalid={Boolean(errors.advisorName)}
+                  />
+                  <FieldError message={errors.advisorName} />
+                </div>
+              ) : null}
               <div className="sm:col-span-2">
                 <label htmlFor="booking-purpose" className="label-base">
                   วัตถุประสงค์การใช้งาน <span className="text-[#F87171]">*</span>
