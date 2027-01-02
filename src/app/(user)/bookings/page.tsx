@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { Prisma } from '@prisma/client';
 import { BookingCancelControl } from '@/components/user/BookingCancelControl';
+import { BookingCalendarButtons } from '@/components/user/BookingCalendarButtons';
 import { buttonStyles } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -211,6 +212,25 @@ function BookingResultCard({ booking }: { booking: BookingView }) {
               >
                 ดูรายละเอียดรถ
               </Link>
+            ) : null}
+            {booking.status === 'PENDING' ||
+            booking.status === 'APPROVED' ||
+            booking.status === 'IN_PROGRESS' ? (
+              <BookingCalendarButtons
+                compact
+                booking={{
+                  bookingCode: booking.bookingCode,
+                  vehicleName: vehicle?.name ?? 'รถส่วนกลาง',
+                  plateNumber: vehicle?.plateNumber ?? '',
+                  destination: booking.destination,
+                  purpose: booking.purpose,
+                  requesterName: booking.requesterName,
+                  department: booking.department,
+                  driverName: booking.driver?.fullName ?? null,
+                  startTime: booking.startTime,
+                  endTime: booking.endTime,
+                }}
+              />
             ) : null}
             <BookingCancelControl
               bookingCode={booking.bookingCode}

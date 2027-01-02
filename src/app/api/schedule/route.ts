@@ -30,10 +30,17 @@ export async function GET(request: Request) {
       vehicleWhere.group = group as VehicleGroup;
     }
 
-    const vehicles = await prisma.vehicle.findMany({
-      where: vehicleWhere,
-      orderBy: [{ group: 'asc' }, { code: 'asc' }],
-    });
+    const [vehicles, drivers] = await Promise.all([
+      prisma.vehicle.findMany({
+        where: vehicleWhere,
+        orderBy: [{ group: 'asc' }, { code: 'asc' }],
+      }),
+      prisma.driver.findMany({
+        where: { isActive: true },
+        orderBy: { code: 'asc' },
+        select: { id: true, code: true, fullName: true, phone: true },
+      }),
+    ]);
     const vehicleIds = vehicles.map((v) => v.id);
 
     const bookings = vehicleIds.length
@@ -49,6 +56,8 @@ export async function GET(request: Request) {
             id: true,
             bookingCode: true,
             vehicleId: true,
+            driverId: true,
+            driver: { select: { fullName: true } },
             requesterName: true,
             department: true,
             destination: true,
@@ -62,10 +71,13 @@ export async function GET(request: Request) {
     const payload: ScheduleResponse = {
       range: { start, days, dayKeys },
       vehicles: vehicles.map(serializeVehicle),
+      drivers,
       bookings: bookings.map<ScheduleBooking>((b) => ({
         id: b.id,
         bookingCode: b.bookingCode,
         vehicleId: b.vehicleId,
+        driverId: b.driverId,
+        driverName: b.driver?.fullName ?? null,
         requesterName: b.requesterName,
         department: b.department,
         destination: b.destination,

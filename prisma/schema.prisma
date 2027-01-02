@@ -146,6 +146,8 @@ model Booking {
   fuelCost          Float?
   checkoutNote      String?
   checkinNote       String?
+  checkoutPhotoUrl  String?
+  checkinPhotoUrl   String?
   checkedOutAt      DateTime?
   checkedInAt       DateTime?
   createdAt         DateTime  @default(now())

@@ -79,7 +79,7 @@ export function ToneBadge({
       style={toneStyle(tone)}
     >
       <StatusDot tone={tone} pulse={pulse} />
-      {label ?? tone.badgeLabel}
+      <span className="tone-badge-label">{label ?? tone.badgeLabel}</span>
     </span>
   );
 }

@@ -10,9 +10,9 @@ const BASE =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'border border-transparent bg-matte-accent text-[#111315] hover:-translate-y-px hover:bg-matte-accent-hover',
+    'border border-matte-gold/35 bg-matte-brand text-white hover:-translate-y-px hover:border-matte-gold/60 hover:bg-matte-brand-hover',
   secondary:
-    'border border-matte-border bg-matte-elevated text-matte-text-primary hover:border-matte-border-hover hover:bg-[#343940]',
+    'border border-matte-border bg-matte-elevated text-matte-text-primary hover:border-matte-border-hover hover:bg-[var(--matte-secondary-hover)]',
   outline:
     'border border-matte-border bg-transparent text-matte-text-primary hover:border-matte-border-hover hover:bg-matte-elevated',
   ghost:

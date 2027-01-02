@@ -5,6 +5,10 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/session';
 const PUBLIC_AUTH_APIS = ['/api/auth/login', '/api/auth/register', '/api/auth/logout', '/api/health'];
 /** หน้าล็อกอินและสมัครสมาชิก (ถ้ามีเซสชันอยู่แล้วจะถูกส่งกลับหน้าของตนเอง) */
 const PUBLIC_PAGES = ['/login', '/register'];
+/** หน้าสาธารณะที่เปิดดูได้ทั้งผู้ที่ยังไม่ล็อกอินและผู้ที่ล็อกอินแล้ว (เช่น สแกน QR ตรวจใบขอใช้รถ) */
+function isAlwaysPublicPage(pathname: string): boolean {
+  return pathname === '/verify' || pathname.startsWith('/verify/');
+}
 
 /** ตรวจว่า API ปลายทางนี้สงวนไว้สำหรับผู้ดูแลระบบ (ADMIN) เท่านั้น */
 function isAdminOnlyApi(method: string, pathname: string): boolean {
@@ -36,6 +40,11 @@ export async function middleware(request: NextRequest) {
 
   // 1) API กลางสำหรับเข้าสู่ระบบ/สมัครสมาชิก/ออกจากระบบ เปิดให้เรียกได้เสมอ
   if (isApi && PUBLIC_AUTH_APIS.includes(pathname)) {
+    return NextResponse.next();
+  }
+
+  // 1.5) หน้าสาธารณะที่เข้าดูได้เสมอไม่ว่าจะล็อกอินหรือไม่ (/verify/[bookingCode])
+  if (!isApi && isAlwaysPublicPage(pathname)) {
     return NextResponse.next();
   }
 
@@ -93,5 +102,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
+  matcher: ['/((?!_next/|favicon\\.ico|manifest\\.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)'],
 };

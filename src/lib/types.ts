@@ -113,6 +113,8 @@ export interface BookingView {
   fuelCost: number | null;
   checkoutNote: string | null;
   checkinNote: string | null;
+  checkoutPhotoUrl: string | null;
+  checkinPhotoUrl: string | null;
   checkedOutAt: string | null;
   checkedInAt: string | null;
   createdAt: string;
@@ -140,12 +142,21 @@ export interface ScheduleBooking {
   id: string;
   bookingCode: string;
   vehicleId: string;
+  driverId: string | null;
+  driverName: string | null;
   requesterName: string;
   department: string;
   destination: string;
   startTime: string;
   endTime: string;
   status: BookingStatus;
+}
+
+export interface ScheduleDriverSummary {
+  id: string;
+  code: string;
+  fullName: string;
+  phone: string;
 }
 
 export interface ScheduleResponse {
@@ -155,6 +166,7 @@ export interface ScheduleResponse {
     dayKeys: string[];
   };
   vehicles: VehicleView[];
+  drivers: ScheduleDriverSummary[];
   bookings: ScheduleBooking[];
 }
 

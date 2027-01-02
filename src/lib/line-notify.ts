@@ -418,3 +418,45 @@ export async function sendLineTestNotification(adminName: string): Promise<LineS
 
   return sendLineFlexMessage('ทดสอบการแจ้งเตือนจากระบบจองรถ วิทยาลัยการอาชีพกันตัง', bubble);
 }
+
+/** 5) แจ้งเตือนรถเลยกำหนดคืน (Overdue Return) แบบกดส่ง 1 คลิกจากหลังบ้าน */
+export async function notifyBookingOverdue(
+  booking: BookingView,
+  overdueText: string,
+): Promise<LineSendResult> {
+  const { appUrl } = getLineConfigStatus();
+  const vehicleText = booking.vehicle
+    ? `${booking.vehicle.name} (${booking.vehicle.plateNumber})`
+    : booking.vehicleId;
+
+  const rows: Array<{ label: string; value: string }> = [
+    { label: 'รถ / ทะเบียน', value: vehicleText },
+    { label: 'ผู้ขอใช้รถ', value: `${booking.requesterName} (${booking.phone})` },
+    { label: 'แผนก / ฝ่าย', value: booking.department || '—' },
+    { label: 'จุดหมาย', value: booking.destination },
+    { label: 'กำหนดคืนเดิม', value: formatDateTime(booking.endTime) },
+    { label: 'เกินกำหนดแล้ว', value: overdueText },
+  ];
+
+  if (booking.driver) {
+    rows.push({
+      label: 'พนักงานขับรถ',
+      value: `${booking.driver.fullName} (${booking.driver.phone})`,
+    });
+  }
+
+  const bubble = buildMatteFlexBubble({
+    accentColor: SERVICE_ALERT_CONFIG.OVERDUE.color,
+    badgeText: 'แจ้งเตือนรถเลยกำหนดคืน (OVERDUE)',
+    title: `${booking.bookingCode} · เลยกำหนดคืนรถ`,
+    subtitle: 'ระบบจองรถ วิทยาลัยการอาชีพกันตัง (KICE)',
+    rows,
+    ctaLabel: 'เปิดหน้ารับคืนรถ (Check-in)',
+    ctaUrl: `${appUrl}/admin/bookings`,
+  });
+
+  return sendLineFlexMessage(
+    `แจ้งเตือนเลยกำหนดคืนรถ ${booking.bookingCode} (${vehicleText}) เกินกำหนด ${overdueText}`,
+    bubble,
+  );
+}

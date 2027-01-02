@@ -278,6 +278,13 @@ export const bookingCreateSchema = z
     needDriver: z.boolean().optional().default(false),
     startTime: z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'วันเวลาเริ่มต้นไม่ถูกต้อง'),
     endTime: z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'วันเวลาสิ้นสุดไม่ถูกต้อง'),
+    repeatWeeks: z
+      .number({ invalid_type_error: 'จำนวนสัปดาห์ต้องเป็นตัวเลข' })
+      .int('จำนวนสัปดาห์ต้องเป็นจำนวนเต็ม')
+      .min(1, 'จำนวนสัปดาห์ต้องอย่างน้อย 1')
+      .max(8, 'จองซ้ำรายสัปดาห์ได้สูงสุด 8 สัปดาห์')
+      .optional()
+      .default(1),
   })
   .superRefine((data, ctx) => {
     const start = new Date(data.startTime).getTime();
@@ -358,6 +365,20 @@ export const bookingActionSchema = z
       .optional(),
     checkoutNote: z.string().trim().max(500, 'หมายเหตุสภาพรถยาวเกินไป').nullable().optional(),
     checkinNote: z.string().trim().max(500, 'หมายเหตุสภาพรถยาวเกินไป').nullable().optional(),
+    checkoutPhotoUrl: z
+      .string()
+      .trim()
+      .max(500, 'URL รูปถ่ายสภาพรถยาวเกินไป')
+      .refine((value) => isAllowedImageUrl(value), 'URL รูปถ่ายสภาพรถไม่ถูกต้อง')
+      .nullable()
+      .optional(),
+    checkinPhotoUrl: z
+      .string()
+      .trim()
+      .max(500, 'URL รูปถ่ายสภาพรถยาวเกินไป')
+      .refine((value) => isAllowedImageUrl(value), 'URL รูปถ่ายสภาพรถไม่ถูกต้อง')
+      .nullable()
+      .optional(),
   })
   .superRefine((data, ctx) => {
     if (
@@ -393,6 +414,67 @@ export const bookingCancelSchema = z.object({
   bookingCode: z.string().trim().min(3, 'ไม่พบรหัสการจอง').max(40),
   phone: z.string().trim().min(9, 'กรุณากรอกเบอร์โทรศัพท์ที่ใช้จองให้ครบถ้วน').max(15),
 });
+
+/** ───────────── บันทึกรับ-คืนรถโดยผู้ขอใช้รถ ───────────── */
+export const userInspectionSchema = z
+  .object({
+    action: z.enum(['checkout', 'checkin']),
+    startMileage: z
+      .number({ invalid_type_error: 'เลขไมล์ก่อนใช้ต้องเป็นตัวเลข' })
+      .int('เลขไมล์ก่อนใช้ต้องเป็นจำนวนเต็ม')
+      .min(0, 'เลขไมล์ต้องไม่ติดลบ')
+      .max(9_999_999, 'เลขไมล์มากเกินไป')
+      .nullable()
+      .optional(),
+    endMileage: z
+      .number({ invalid_type_error: 'เลขไมล์หลังใช้ต้องเป็นตัวเลข' })
+      .int('เลขไมล์หลังใช้ต้องเป็นจำนวนเต็ม')
+      .min(0, 'เลขไมล์ต้องไม่ติดลบ')
+      .max(9_999_999, 'เลขไมล์มากเกินไป')
+      .nullable()
+      .optional(),
+    fuelLevel: z
+      .enum(FUEL_LEVELS, { errorMap: () => ({ message: 'กรุณาเลือกระดับน้ำมันให้ถูกต้อง' }) })
+      .nullable()
+      .optional(),
+    note: z.string().trim().max(500, 'หมายเหตุสภาพรถยาวเกินไป').nullable().optional(),
+    photoUrl: z
+      .string()
+      .trim()
+      .max(500, 'URL รูปถ่ายสภาพรถยาวเกินไป')
+      .refine((value) => isAllowedImageUrl(value), 'URL รูปถ่ายสภาพรถไม่ถูกต้อง')
+      .nullable()
+      .optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.action === 'checkout' && (data.startMileage === undefined || data.startMileage === null)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['startMileage'],
+        message: 'กรุณากรอกเลขไมล์ก่อนใช้รถ',
+      });
+    }
+    if (data.action === 'checkin' && (data.endMileage === undefined || data.endMileage === null)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['endMileage'],
+        message: 'กรุณากรอกเลขไมล์หลังใช้รถ',
+      });
+    }
+    if (
+      data.startMileage !== undefined &&
+      data.startMileage !== null &&
+      data.endMileage !== undefined &&
+      data.endMileage !== null &&
+      data.endMileage < data.startMileage
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['endMileage'],
+        message: 'เลขไมล์หลังใช้ต้องมากกว่าหรือเท่ากับเลขไมล์ก่อนใช้',
+      });
+    }
+  });
 
 /** ───────────── การซ่อมบำรุง ───────────── */
 export const maintenanceCreateSchema = z.object({

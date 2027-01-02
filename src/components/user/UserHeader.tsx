@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { buttonStyles } from '@/components/ui/Button';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useToast } from '@/components/ui/Toast';
 import { VEHICLE_STATUS_CONFIG } from '@/lib/status-config';
 import { USER_TYPE_CONFIG } from '@/lib/user-config';
@@ -71,15 +72,20 @@ export function UserHeader({ user }: { user: SessionUser }) {
   const userTypeLabel = USER_TYPE_CONFIG[user.userType]?.shortLabel ?? 'ผู้ใช้งาน';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#454C56] bg-matte-canvas/92 backdrop-blur-md shadow-sm">
+    <header className="sticky top-0 z-50 border-b border-matte-gold/20 bg-matte-canvas/92 backdrop-blur-md shadow-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 md:h-[72px] lg:px-8">
         <Link
           href="/"
           className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60"
           aria-label="ระบบจองรถ วิทยาลัยการอาชีพกันตัง — กลับหน้าแรก"
         >
-          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-matte-border bg-matte-surface">
-            <BusFront className="h-5 w-5 text-matte-text-primary" aria-hidden="true" />
+          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-matte-gold/35 bg-matte-surface p-1 shadow-[0_0_0_1px_rgba(229,184,42,0.12)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/kice-logo.png"
+              alt="ตราสัญลักษณ์ วิทยาลัยการอาชีพกันตัง"
+              className="h-full w-full object-contain"
+            />
             <span
               className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-matte-canvas"
               style={{ backgroundColor: VEHICLE_STATUS_CONFIG.AVAILABLE.color }}
@@ -94,7 +100,7 @@ export function UserHeader({ user }: { user: SessionUser }) {
           </span>
         </Link>
 
-        <nav aria-label="เมนูหลัก" className="hidden items-center gap-1 rounded-xl border border-[#454C56] bg-matte-surface p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] lg:flex">
+        <nav aria-label="เมนูหลัก" className="hidden items-center gap-1 rounded-xl border border-matte-border bg-matte-surface p-1 shadow-[inset_0_1px_0_rgba(229,184,42,0.08)] lg:flex">
           {NAV_ITEMS.map((item) => {
             const active = isActive(pathname, item.href);
             const Icon = item.icon;
@@ -104,13 +110,13 @@ export function UserHeader({ user }: { user: SessionUser }) {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'inline-flex h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-medium leading-normal transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60',
+                  'inline-flex h-10 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium leading-normal transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60',
                   active
-                    ? 'bg-[#353a40] border border-matte-border text-matte-text-primary'
-                    : 'text-[#cbd2dc] hover:bg-matte-elevated/60 hover:text-matte-text-primary',
+                    ? 'border-matte-gold/40 bg-[rgba(122,18,22,0.22)] text-matte-text-primary'
+                    : 'border-transparent text-matte-text-secondary hover:bg-matte-elevated/70 hover:text-matte-text-primary',
                 )}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
+                <Icon className={cn('h-4 w-4', active && 'text-matte-gold')} aria-hidden="true" />
                 {item.label}
               </Link>
             );
@@ -146,6 +152,8 @@ export function UserHeader({ user }: { user: SessionUser }) {
               ระบบหลังบ้าน
             </Link>
           ) : null}
+
+          <ThemeToggle variant="icon" />
 
           <button
             type="button"
@@ -199,13 +207,13 @@ export function UserHeader({ user }: { user: SessionUser }) {
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={cn(
-                    'flex min-h-[48px] items-center gap-3 rounded-xl px-3.5 text-sm font-medium leading-normal transition-colors',
+                    'flex min-h-[48px] items-center gap-3 rounded-xl border px-3.5 text-sm font-medium leading-normal transition-colors',
                     active
-                      ? 'border border-matte-border bg-[#353a40] text-matte-text-primary'
-                      : 'border border-transparent text-[#cbd2dc] hover:bg-matte-elevated hover:text-matte-text-primary',
+                      ? 'border-matte-gold/40 bg-[rgba(122,18,22,0.22)] text-matte-text-primary'
+                      : 'border-transparent text-matte-text-secondary hover:bg-matte-elevated hover:text-matte-text-primary',
                   )}
                 >
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                  <Icon className={cn('h-4 w-4', active && 'text-matte-gold')} aria-hidden="true" />
                   {item.label}
                 </Link>
               );

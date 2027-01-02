@@ -437,11 +437,42 @@ export default async function VehicleDetailPage({ params, searchParams }: PagePr
                 </div>
               ) : null}
 
+              {upcoming.length > 0 ? (
+                <div className="mt-4 rounded-xl border border-matte-border bg-matte-canvas/55 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-matte-text-primary">
+                      <Clock3 className="h-3.5 w-3.5 text-matte-text-muted" aria-hidden="true" />
+                      ช่วงเวลาที่ถูกจองแล้ว
+                    </p>
+                    <a
+                      href="#schedule"
+                      className="font-inter text-[11px] font-medium tabular-nums text-matte-text-secondary underline underline-offset-4 hover:text-matte-text-primary"
+                    >
+                      ทั้งหมด {upcoming.length} รายการ
+                    </a>
+                  </div>
+                  <ul className="mt-2.5 space-y-1.5">
+                    {upcoming.slice(0, 3).map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-matte-border/80 bg-matte-surface/75 px-2.5 py-2 text-xs"
+                      >
+                        <span className="font-inter font-medium tabular-nums text-matte-text-primary">
+                          {formatDateTimeRange(item.startTime, item.endTime)}
+                        </span>
+                        <BookingStatusBadge status={item.status} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
               <div className="mt-4">
                 <BookingLauncher
                   vehicle={view}
                   contact={contact}
                   policy={policy}
+                  existingBookings={upcoming}
                   autoOpen={book === '1' && !isMaintenance}
                 />
               </div>

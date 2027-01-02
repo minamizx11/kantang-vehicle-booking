@@ -9,8 +9,12 @@ import {
   serverError,
   validationError,
 } from '@/lib/api-helpers';
-import { BLOCKING_BOOKING_STATUSES, generateBookingCode } from '@/lib/booking-utils';
-import { formatDateTimeRange } from '@/lib/date';
+import {
+  BookingConflictError,
+  createBookingWithOverlapCheck,
+  createRecurringBookingsWithOverlapCheck,
+  generateBookingCode,
+} from '@/lib/booking-utils';
 import { notifyBookingCreated } from '@/lib/line-notify';
 import { getBookingPolicy } from '@/lib/policy';
 import { serializeBooking } from '@/lib/serializers';
@@ -18,15 +22,6 @@ import { BOOKING_STATUSES } from '@/lib/types';
 import { bookingCreateSchema } from '@/lib/validations';
 
 export const dynamic = 'force-dynamic';
-
-class BookingConflictError extends Error {
-  constructor(
-    public readonly status: number,
-    public readonly payload: Record<string, unknown>,
-  ) {
-    super(String(payload.error ?? 'Conflict'));
-  }
-}
 
 /** GET /api/bookings — รายการจองทั้งหมดสำหรับผู้ดูแล พร้อมตัวกรอง */
 export async function GET(request: Request) {
@@ -115,12 +110,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const repeatWeeks = data.repeatWeeks ?? 1;
+    const weekMs = 7 * 24 * 60 * 60 * 1000;
+    const lastStartTime = new Date(startTime.getTime() + (repeatWeeks - 1) * weekMs);
+
     const nowMs = Date.now();
     const advanceLimitMs = policy.maxAdvanceBookingDays * 24 * 60 * 60 * 1000;
-    if (startTime.getTime() - nowMs > advanceLimitMs) {
+    if (lastStartTime.getTime() - nowMs > advanceLimitMs) {
       return NextResponse.json(
         {
-          error: `จองล่วงหน้าได้ไม่เกิน ${policy.maxAdvanceBookingDays} วันตามนโยบายปัจจุบัน`,
+          error:
+            repeatWeeks > 1
+              ? `การจองซ้ำ ${repeatWeeks} สัปดาห์มีรอบสุดท้ายเกินกำหนดจองล่วงหน้า ${policy.maxAdvanceBookingDays} วัน กรุณาลดจำนวนสัปดาห์`
+              : `จองล่วงหน้าได้ไม่เกิน ${policy.maxAdvanceBookingDays} วันตามนโยบายปัจจุบัน`,
           fieldErrors: {
             startTime: [`จองล่วงหน้าได้ไม่เกิน ${policy.maxAdvanceBookingDays} วัน`],
           },
@@ -152,90 +154,93 @@ export async function POST(request: Request) {
       );
     }
 
-    const bookingCode = await generateBookingCode();
+    if (repeatWeeks > 1) {
+      const usedCodes = new Set<string>();
+      const slots = [];
+      for (let i = 0; i < repeatWeeks; i += 1) {
+        let code = await generateBookingCode();
+        while (usedCodes.has(code)) {
+          code = await generateBookingCode();
+        }
+        usedCodes.add(code);
+        slots.push({
+          weekIndex: i + 1,
+          bookingCode: code,
+          startTime: new Date(startTime.getTime() + i * weekMs),
+          endTime: new Date(endTime.getTime() + i * weekMs),
+        });
+      }
 
-    // ใช้ Serializable Transaction + Retry เพื่อป้องกัน Race Condition กรณีกดจองเวลาเดียวกันพร้อมกัน
-    let created = null;
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+      let createdList;
       try {
-        created = await prisma.$transaction(
-          async (tx) => {
-            const conflict = await tx.booking.findFirst({
-              where: {
-                vehicleId: vehicle.id,
-                status: { in: BLOCKING_BOOKING_STATUSES },
-                startTime: { lt: endTime },
-                endTime: { gt: startTime },
-              },
-              orderBy: { startTime: 'asc' },
-              select: { bookingCode: true, startTime: true, endTime: true, status: true },
-            });
-
-            if (conflict) {
-              throw new BookingConflictError(409, {
-                error: `ช่วงเวลาที่เลือกทับซ้อนกับรายการจอง ${conflict.bookingCode} (${formatDateTimeRange(
-                  conflict.startTime,
-                  conflict.endTime,
-                )}) กรุณาเลือกช่วงเวลาอื่น`,
-                code: 'BOOKING_CONFLICT',
-                conflict: {
-                  bookingCode: conflict.bookingCode,
-                  startTime: conflict.startTime.toISOString(),
-                  endTime: conflict.endTime.toISOString(),
-                  status: conflict.status,
-                },
-              });
-            }
-
-            return tx.booking.create({
-              data: {
-                bookingCode,
-                vehicleId: vehicle.id,
-                userId: account.id,
-                userType: account.userType,
-                requesterName: data.requesterName,
-                department: data.department,
-                phone: data.phone,
-                advisorName: account.userType === 'STUDENT' ? normalizedAdvisor : normalizedAdvisor,
-                destination: data.destination,
-                purpose: data.purpose,
-                needDriver: data.needDriver,
-                startTime,
-                endTime,
-                status: 'PENDING',
-              },
-              include: { vehicle: true, driver: true },
-            });
+        createdList = await createRecurringBookingsWithOverlapCheck(
+          {
+            vehicleId: vehicle.id,
+            userId: account.id,
+            userType: account.userType,
+            requesterName: data.requesterName,
+            department: data.department,
+            phone: data.phone,
+            advisorName: normalizedAdvisor,
+            destination: data.destination,
+            purpose: data.purpose,
+            needDriver: data.needDriver,
           },
-          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+          slots,
         );
-        break;
       } catch (err) {
         if (err instanceof BookingConflictError) {
           return NextResponse.json(err.payload, { status: err.status });
         }
-        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2034') {
-          if (attempt === 2) {
-            return jsonError(
-              'มีรายการจองรถคันนี้เข้ามาพร้อมกันในช่วงเวลาเดียวกัน กรุณาตรวจสอบตารางเวลาแล้วลองใหม่อีกครั้ง',
-              409,
-              { code: 'SERIALIZATION_CONFLICT' },
-            );
-          }
-          continue;
-        }
         throw err;
       }
+
+      const serializedList = createdList.map(serializeBooking);
+      void notifyBookingCreated(serializedList[0]).catch(() => {});
+
+      return NextResponse.json(
+        {
+          booking: serializedList[0],
+          bookings: serializedList,
+          count: serializedList.length,
+        },
+        { status: 201 },
+      );
     }
 
-    if (!created) {
-      return jsonError('ไม่สามารถสร้างคำขอจองได้ กรุณาลองใหม่อีกครั้ง', 409);
+    const bookingCode = await generateBookingCode();
+
+    let created;
+    try {
+      created = await createBookingWithOverlapCheck({
+        bookingCode,
+        vehicleId: vehicle.id,
+        userId: account.id,
+        userType: account.userType,
+        requesterName: data.requesterName,
+        department: data.department,
+        phone: data.phone,
+        advisorName: normalizedAdvisor,
+        destination: data.destination,
+        purpose: data.purpose,
+        needDriver: data.needDriver,
+        startTime,
+        endTime,
+      });
+    } catch (err) {
+      if (err instanceof BookingConflictError) {
+        return NextResponse.json(err.payload, { status: err.status });
+      }
+      throw err;
     }
 
     const serialized = serializeBooking(created);
     void notifyBookingCreated(serialized).catch(() => {});
 
-    return NextResponse.json({ booking: serialized }, { status: 201 });
+    return NextResponse.json(
+      { booking: serialized, bookings: [serialized], count: 1 },
+      { status: 201 },
+    );
   } catch (error) {
     return serverError('POST /api/bookings', error);
   }

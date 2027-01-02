@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import {
   AlertCircle,
+  ChevronDown,
   Eye,
   EyeOff,
   KeyRound,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import type { UserRole } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 interface LoginFormProps {
   role: UserRole;
@@ -57,10 +59,13 @@ const DEMO_ACCOUNTS: DemoAccount[] = [
   },
 ];
 
+const SHOW_DEMO_ACCOUNTS = process.env.NODE_ENV !== 'production';
+
 export function LoginForm({ role }: LoginFormProps) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -107,6 +112,7 @@ export function LoginForm({ role }: LoginFormProps) {
     setUsername(account.username);
     setPassword(account.password);
     setError(null);
+    setDemoOpen(false);
   }
 
   return (
@@ -192,68 +198,104 @@ export function LoginForm({ role }: LoginFormProps) {
         {!submitting ? <LogIn className="h-4 w-4" aria-hidden="true" /> : null}
       </Button>
 
-      {/* กล่องบัญชีเริ่มต้นสำหรับทดลองใช้งาน (เรียบ ๆ ตามธีม Matte Gray) */}
-      <section
-        aria-label="บัญชีเริ่มต้นสำหรับทดลองใช้งาน"
-        className="rounded-xl border border-dashed border-matte-border bg-matte-canvas/50 px-4 py-3.5"
-      >
-        <div className="flex items-center gap-2 text-xs font-medium leading-normal text-matte-text-primary">
-          <KeyRound className="h-3.5 w-3.5 text-matte-text-muted" aria-hidden="true" />
-          บัญชีเริ่มต้นสำหรับทดลองใช้งาน
-        </div>
-        <ul className="mt-2.5 space-y-2">
-          {DEMO_ACCOUNTS.map((account) => {
-            const active = account.role === role;
-            return (
-              <li
-                key={account.username}
-                className="flex flex-col gap-2 rounded-lg border border-matte-border bg-matte-surface/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-xs font-medium leading-normal text-matte-text-primary">
-                    {account.role === 'ADMIN' ? (
-                      <ShieldCheck className="h-3.5 w-3.5 text-matte-text-muted" aria-hidden="true" />
-                    ) : (
-                      <UserRound className="h-3.5 w-3.5 text-matte-text-muted" aria-hidden="true" />
-                    )}
-                    {account.label}
-                    <span className="font-inter text-[10px] font-semibold uppercase tracking-[0.08em] text-matte-text-muted">
-                      {account.role}
-                    </span>
-                  </p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-matte-text-muted">
-                    {account.description}
-                  </p>
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-normal text-matte-text-secondary">
-                    <span>
-                      ชื่อผู้ใช้:{' '}
-                      <code className="rounded-md border border-matte-border bg-matte-elevated px-1.5 py-0.5 font-inter text-[11px] text-matte-text-primary">
-                        {account.username}
-                      </code>
-                    </span>
-                    <span>
-                      รหัสผ่าน:{' '}
-                      <code className="rounded-md border border-matte-border bg-matte-elevated px-1.5 py-0.5 font-inter text-[11px] text-matte-text-primary">
-                        {account.password}
-                      </code>
-                    </span>
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => fillDemo(account)}
-                  disabled={submitting}
-                  className="inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-lg border border-matte-border bg-matte-elevated px-3 text-xs font-medium leading-normal text-matte-text-secondary transition-colors hover:border-matte-border-hover hover:text-matte-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60 disabled:cursor-not-allowed disabled:opacity-50"
-                  aria-label={`เติมข้อมูลบัญชีทดลอง ${account.label}`}
-                >
-                  เติมข้อมูล
-                  {active ? ' (แท็บนี้)' : ''}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      {/* กล่องบัญชีเริ่มต้นสำหรับทดลองใช้งาน (Accordion พับเก็บได้ — แสดงเฉพาะนอก Production) */}
+      {SHOW_DEMO_ACCOUNTS ? (
+        <section
+          aria-label="บัญชีเริ่มต้นสำหรับทดลองใช้งาน"
+          className="overflow-hidden rounded-xl border border-dashed border-matte-border bg-matte-canvas/50 transition-colors duration-200 hover:border-matte-border-hover"
+        >
+          <button
+            type="button"
+            id="demo-accounts-trigger"
+            aria-expanded={demoOpen}
+            aria-controls="demo-accounts-panel"
+            onClick={() => setDemoOpen((prev) => !prev)}
+            className="flex min-h-[44px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-xs font-medium leading-normal text-matte-text-primary transition-colors hover:bg-matte-elevated/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-matte-accent/60 active:scale-[0.995]"
+          >
+            <span className="flex items-center gap-2">
+              <KeyRound className="h-3.5 w-3.5 shrink-0 text-matte-text-muted" aria-hidden="true" />
+              <span>บัญชีเริ่มต้นสำหรับทดลองใช้งาน</span>
+              <span className="rounded-md border border-matte-border bg-matte-surface px-1.5 py-0.5 font-inter text-[10px] font-medium text-matte-text-muted">
+                DEV
+              </span>
+            </span>
+            <ChevronDown
+              className={cn(
+                'h-4 w-4 shrink-0 text-matte-text-muted transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                demoOpen && 'rotate-180 text-matte-text-primary',
+              )}
+              aria-hidden="true"
+            />
+          </button>
+
+          <div
+            id="demo-accounts-panel"
+            role="region"
+            aria-labelledby="demo-accounts-trigger"
+            aria-hidden={!demoOpen}
+            className={cn(
+              'grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[grid-template-rows,opacity]',
+              demoOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+            )}
+          >
+            <div className="overflow-hidden">
+              <ul className="space-y-2 border-t border-dashed border-matte-border/80 px-4 pb-3.5 pt-3">
+                {DEMO_ACCOUNTS.map((account) => {
+                  const active = account.role === role;
+                  return (
+                    <li
+                      key={account.username}
+                      className="flex flex-col gap-2 rounded-lg border border-matte-border bg-matte-surface/70 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="min-w-0">
+                        <p className="flex items-center gap-1.5 text-xs font-medium leading-normal text-matte-text-primary">
+                          {account.role === 'ADMIN' ? (
+                            <ShieldCheck className="h-3.5 w-3.5 text-matte-text-muted" aria-hidden="true" />
+                          ) : (
+                            <UserRound className="h-3.5 w-3.5 text-matte-text-muted" aria-hidden="true" />
+                          )}
+                          {account.label}
+                          <span className="font-inter text-[10px] font-semibold uppercase tracking-[0.08em] text-matte-text-muted">
+                            {account.role}
+                          </span>
+                        </p>
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-matte-text-muted">
+                          {account.description}
+                        </p>
+                        <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] leading-normal text-matte-text-secondary">
+                          <span>
+                            ชื่อผู้ใช้:{' '}
+                            <code className="rounded-md border border-matte-border bg-matte-elevated px-1.5 py-0.5 font-inter text-[11px] text-matte-text-primary">
+                              {account.username}
+                            </code>
+                          </span>
+                          <span>
+                            รหัสผ่าน:{' '}
+                            <code className="rounded-md border border-matte-border bg-matte-elevated px-1.5 py-0.5 font-inter text-[11px] text-matte-text-primary">
+                              {account.password}
+                            </code>
+                          </span>
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        tabIndex={demoOpen ? 0 : -1}
+                        onClick={() => fillDemo(account)}
+                        disabled={submitting}
+                        className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border border-matte-border bg-matte-elevated px-3 text-xs font-medium leading-normal text-matte-text-secondary transition-all duration-150 hover:border-matte-border-hover hover:text-matte-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[36px]"
+                        aria-label={`เติมข้อมูลบัญชีทดลอง ${account.label}`}
+                      >
+                        เติมข้อมูล
+                        {active ? ' (แท็บนี้)' : ''}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </section>
+      ) : null}
     </form>
   );
 }

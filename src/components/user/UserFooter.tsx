@@ -9,8 +9,13 @@ export function UserFooter() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
         <div>
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-matte-border bg-matte-elevated">
-              <BusFront className="h-5 w-5 text-matte-text-primary" aria-hidden="true" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-matte-border bg-matte-elevated p-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/kice-logo.png"
+                alt="ตราสัญลักษณ์ วิทยาลัยการอาชีพกันตัง"
+                className="h-full w-full object-contain"
+              />
             </span>
             <div className="leading-normal">
               <p className="text-sm font-semibold text-matte-text-primary">ระบบจองรถ วิทยาลัยการอาชีพกันตัง</p>

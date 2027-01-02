@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { toneStyle } from '@/components/ui/StatusBadge';
 import { BOOKING_STATUS_CONFIG } from '@/lib/status-config';
 import { cn, getInitials } from '@/lib/utils';
@@ -166,13 +167,18 @@ export function AdminShell({
   const sidebar = (
     <div className="flex h-full flex-col">
       {/* โลโก้ */}
-      <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-matte-border px-5 lg:h-[72px]">
+      <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-matte-gold/20 px-5 lg:h-[72px]">
         <Link
           href="/admin"
           className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60"
         >
-          <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-matte-border bg-matte-elevated">
-            <BusFront className="h-5 w-5 text-matte-text-primary" aria-hidden="true" />
+          <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-matte-gold/35 bg-matte-elevated p-1 shadow-[0_0_0_1px_rgba(229,184,42,0.12)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/kice-logo.png"
+              alt="ตราสัญลักษณ์ วิทยาลัยการอาชีพกันตัง"
+              className="h-full w-full object-contain"
+            />
             <span
               className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-matte-surface"
               style={{ backgroundColor: BOOKING_STATUS_CONFIG.PENDING.color }}
@@ -214,13 +220,13 @@ export function AdminShell({
                       className={cn(
                         'relative flex min-h-[48px] items-center gap-3 rounded-xl border px-3 py-2.5 transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60',
                         active
-                          ? 'border-matte-border-hover bg-matte-elevated text-matte-text-primary'
-                          : 'border-transparent text-[#CBD2DC] hover:border-matte-border-hover hover:bg-matte-elevated/60 hover:text-matte-text-primary',
+                          ? 'border-matte-gold/40 bg-[rgba(122,18,22,0.22)] text-matte-text-primary'
+                          : 'border-transparent text-matte-text-secondary hover:border-matte-border-hover hover:bg-matte-elevated/60 hover:text-matte-text-primary',
                       )}
                     >
                       {active ? (
                         <span
-                          className="absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-matte-accent"
+                          className="absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-matte-gold"
                           aria-hidden="true"
                         />
                       ) : null}
@@ -228,7 +234,7 @@ export function AdminShell({
                         className={cn(
                           'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border',
                           active
-                            ? 'border-matte-border-hover bg-matte-surface text-matte-text-primary'
+                            ? 'border-matte-gold/40 bg-matte-brand/30 text-matte-gold'
                             : 'border-matte-border bg-matte-canvas/50 text-matte-text-secondary',
                         )}
                       >
@@ -262,9 +268,11 @@ export function AdminShell({
 
       {/* ส่วนท้าย Sidebar */}
       <div className="shrink-0 space-y-2 border-t border-matte-border p-3">
+        <ThemeToggle variant="pill" className="w-full" />
+
         <Link
           href="/"
-          className="flex min-h-[44px] items-center gap-2.5 rounded-xl border border-transparent px-3 text-sm font-medium text-[#CBD2DC] transition-colors hover:border-matte-border-hover hover:bg-matte-elevated hover:text-matte-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60"
+          className="flex min-h-[44px] items-center gap-2.5 rounded-xl border border-transparent px-3 text-sm font-medium text-matte-text-secondary transition-colors hover:border-matte-border-hover hover:bg-matte-elevated hover:text-matte-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60"
         >
           <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
           ดูหน้าเว็บผู้ใช้งาน
@@ -303,7 +311,7 @@ export function AdminShell({
       {/* Sidebar เดสก์ท็อป + Drawer มือถือ */}
       <aside
         className={cn(
-          'no-print fixed inset-y-0 left-0 z-50 w-[260px] border-r border-[#454C56] bg-matte-surface transition-transform duration-200 ease-out lg:translate-x-0',
+          'no-print fixed inset-y-0 left-0 z-50 w-[260px] border-r border-matte-gold/20 bg-matte-surface transition-transform duration-200 ease-out lg:translate-x-0',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
         )}
         aria-label="แถบเมนูด้านข้าง"
@@ -322,7 +330,7 @@ export function AdminShell({
 
       <div className="flex min-h-screen flex-col lg:pl-[260px] print:min-h-0 print:pl-0">
         {/* Topbar มือถือ */}
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-matte-border bg-matte-canvas/92 px-4 backdrop-blur-md lg:hidden">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-matte-gold/20 bg-matte-canvas/92 px-4 backdrop-blur-md lg:hidden">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -333,21 +341,29 @@ export function AdminShell({
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
           <div className="flex min-w-0 items-center gap-2">
-            <BusFront className="h-4 w-4 shrink-0 text-matte-text-secondary" aria-hidden="true" />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-matte-gold/30 bg-matte-elevated p-0.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/kice-logo.png"
+                alt="ตราสัญลักษณ์ วิทยาลัยการอาชีพกันตัง"
+                className="h-full w-full object-contain"
+              />
+            </span>
             <span className="truncate text-sm font-semibold text-matte-text-primary">KICE Admin</span>
           </div>
-          {pendingCount > 0 ? (
-            <Link
-              href="/admin/bookings"
-              className="shrink-0 rounded-full border px-2.5 py-1 font-inter text-[11px] font-semibold leading-normal tabular-nums"
-              style={toneStyle(pendingTone)}
-              aria-label={`มีคำขอรออนุมัติ ${pendingCount} รายการ`}
-            >
-              รออนุมัติ {pendingCount > 99 ? '99+' : pendingCount}
-            </Link>
-          ) : (
-            <span className="w-11" aria-hidden="true" />
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle variant="icon" />
+            {pendingCount > 0 ? (
+              <Link
+                href="/admin/bookings"
+                className="shrink-0 rounded-full border px-2.5 py-1 font-inter text-[11px] font-semibold leading-normal tabular-nums"
+                style={toneStyle(pendingTone)}
+                aria-label={`มีคำขอรออนุมัติ ${pendingCount} รายการ`}
+              >
+                รออนุมัติ {pendingCount > 99 ? '99+' : pendingCount}
+              </Link>
+            ) : null}
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 md:py-8 lg:px-8 print:max-w-none print:p-0">{children}</main>

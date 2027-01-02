@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import QRCode from 'qrcode';
 import { ShieldAlert } from 'lucide-react';
 import { PrintToolbar } from '@/components/print/PrintToolbar';
 import { buttonStyles } from '@/components/ui/Button';
@@ -96,19 +98,41 @@ export default async function BookingPrintPage({ params }: PageProps) {
     ? FUEL_LEVEL_CONFIG[booking.checkinFuelLevel as FuelLevel]?.shortLabel
     : null;
 
+  const reqHeaders = await headers();
+  const host = reqHeaders.get('x-forwarded-host') ?? reqHeaders.get('host');
+  const proto = reqHeaders.get('x-forwarded-proto') ?? 'http';
+  const baseUrl =
+    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/+$/, '') ||
+    (host ? `${proto}://${host}` : 'http://localhost:3000');
+  const verifyPath = `/verify/${encodeURIComponent(booking.bookingCode)}`;
+  const verifyUrl = `${baseUrl}${verifyPath}`;
+  const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
+    width: 160,
+    margin: 1,
+    color: { dark: '#111827', light: '#FFFFFF' },
+  });
+
+  const hasInspectionPhotos = Boolean(booking.checkoutPhotoUrl || booking.checkinPhotoUrl);
+
   return (
     <div className="min-h-screen bg-matte-canvas pb-10 print:min-h-0 print:bg-white print:pb-0">
-      <PrintToolbar backHref={backHref} bookingCode={booking.bookingCode} />
+      <style>{`.print-hide-photos .print-inspection-photos { display: none !important; }`}</style>
+      <PrintToolbar
+        backHref={backHref}
+        bookingCode={booking.bookingCode}
+        verifyHref={verifyPath}
+        hasPhotos={hasInspectionPhotos}
+      />
 
       <div className="px-3 pt-5 sm:px-6 print:p-0">
         <article
           className="print-sheet mx-auto w-full max-w-[210mm] rounded-xl border border-matte-border bg-white px-7 py-8 text-[#111827] shadow-lg sm:px-10 sm:py-10"
           style={{ fontFamily: "'IBM Plex Sans Thai', 'Inter', sans-serif" }}
         >
-          {/* 1. หัวเอกสาร */}
+          {/* 1. หัวเอกสาร + เลขที่ใบจอง + QR Code ตรวจสอบสถานะ */}
           <header className="border-b-2 border-[#111827] pb-4">
             <div className="flex items-start justify-between gap-4">
-              <div>
+              <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium tracking-wide text-[#4B5563]">
                   สำนักงานคณะกรรมการการอาชีวศึกษา · งานยานพาหนะ
                 </p>
@@ -119,14 +143,29 @@ export default async function BookingPrintPage({ params }: PageProps) {
                   วิทยาลัยการอาชีพกันตัง อำเภอกันตัง จังหวัดตรัง
                 </p>
               </div>
-              <div className="shrink-0 rounded-lg border border-[#111827] px-3.5 py-2 text-right">
-                <p className="text-[11px] text-[#4B5563]">เลขที่ใบจอง</p>
-                <p className="font-inter text-base font-bold tabular-nums text-[#111827]">
-                  {booking.bookingCode}
-                </p>
-                <p className="mt-0.5 text-[11px] font-medium text-[#374151]">
-                  สถานะ: {statusTone?.label ?? booking.status}
-                </p>
+              <div className="flex shrink-0 items-center gap-2.5">
+                <div className="rounded-lg border border-[#111827] px-3 py-2 text-right">
+                  <p className="text-[11px] text-[#4B5563]">เลขที่ใบจอง</p>
+                  <p className="font-inter text-base font-bold tabular-nums text-[#111827]">
+                    {booking.bookingCode}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-medium text-[#374151]">
+                    สถานะ: {statusTone?.label ?? booking.status}
+                  </p>
+                </div>
+                <div className="flex flex-col items-center rounded-lg border border-[#9CA3AF] bg-white p-1.5 text-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={qrDataUrl}
+                    alt={`QR Code ตรวจสอบสถานะใบจอง ${booking.bookingCode}`}
+                    width={64}
+                    height={64}
+                    className="h-16 w-16"
+                  />
+                  <span className="mt-0.5 text-[9px] font-medium leading-tight text-[#4B5563]">
+                    สแกนตรวจสถานะ
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -334,6 +373,46 @@ export default async function BookingPrintPage({ params }: PageProps) {
                 </span>
               )}
             </div>
+
+            {hasInspectionPhotos ? (
+              <div className="print-inspection-photos mt-3 break-inside-avoid rounded border border-[#9CA3AF] p-2.5">
+                <p className="text-[12px] font-semibold text-[#111827]">
+                  ภาพถ่ายตรวจสภาพรถประกอบการรับ-ส่งคืน (Inspection Photos)
+                </p>
+                <div className="mt-2 grid grid-cols-2 gap-3">
+                  <div className="rounded border border-[#D1D5DB] bg-[#F9FAFB] p-2 text-center">
+                    <p className="mb-1.5 text-[11px] font-semibold text-[#374151]">
+                      สภาพรถก่อนออก (Check-out)
+                    </p>
+                    {booking.checkoutPhotoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={booking.checkoutPhotoUrl}
+                        alt="ภาพถ่ายสภาพรถก่อนออก"
+                        className="mx-auto max-h-40 w-full rounded object-contain"
+                      />
+                    ) : (
+                      <p className="py-8 text-[11px] text-[#9CA3AF]">ไม่มีภาพถ่ายก่อนออก</p>
+                    )}
+                  </div>
+                  <div className="rounded border border-[#D1D5DB] bg-[#F9FAFB] p-2 text-center">
+                    <p className="mb-1.5 text-[11px] font-semibold text-[#374151]">
+                      สภาพรถตอนคืน (Check-in)
+                    </p>
+                    {booking.checkinPhotoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={booking.checkinPhotoUrl}
+                        alt="ภาพถ่ายสภาพรถตอนคืน"
+                        className="mx-auto max-h-40 w-full rounded object-contain"
+                      />
+                    ) : (
+                      <p className="py-8 text-[11px] text-[#9CA3AF]">ไม่มีภาพถ่ายตอนคืน</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : null}
           </section>
 
           {/* 6. ช่องลงนาม 3 ระดับ */}

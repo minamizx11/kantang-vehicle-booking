@@ -147,7 +147,7 @@ export function FilterBar({ brands, totalCount, statusCounts, typeCounts, brandC
       {/* ───── แถว 1: แท็บหมวดรถ (Segmented) + ช่องค้นหา ───── */}
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div
-          className="scrollbar-thin -mx-1 flex gap-1 overflow-x-auto rounded-xl border border-[#454C56] bg-matte-canvas/60 p-1 xl:mx-0 xl:flex-wrap"
+          className="scrollbar-thin -mx-1 flex gap-1 overflow-x-auto rounded-xl border border-matte-border bg-matte-canvas/60 p-1 xl:mx-0 xl:flex-wrap"
           role="group"
           aria-label="กรองตามประเภทรถ"
         >
@@ -162,15 +162,15 @@ export function FilterBar({ brands, totalCount, statusCounts, typeCounts, brandC
                 className={cn(
                   'inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3.5 text-sm font-medium leading-normal transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60',
                   active
-                    ? 'border-[#454C56] bg-matte-elevated text-matte-text-primary'
-                    : 'border-transparent text-[#CBD2DC] hover:bg-matte-elevated/60 hover:text-matte-text-primary',
+                    ? 'border-matte-gold/40 bg-[rgba(122,18,22,0.22)] text-matte-text-primary'
+                    : 'border-transparent text-matte-text-secondary hover:bg-matte-elevated/60 hover:text-matte-text-primary',
                 )}
               >
                 {tab.label}
                 <span
                   className={cn(
                     'rounded-md px-1.5 py-0.5 font-inter text-[11px] font-semibold leading-normal tabular-nums',
-                    active ? 'bg-matte-canvas text-matte-text-primary' : 'bg-matte-canvas/60 text-matte-text-muted',
+                    active ? 'bg-matte-canvas/80 text-matte-gold' : 'bg-matte-canvas/60 text-matte-text-muted',
                   )}
                 >
                   {typeCounts[tab.value]}
@@ -221,17 +221,17 @@ export function FilterBar({ brands, totalCount, statusCounts, typeCounts, brandC
                 className={cn(
                   'inline-flex h-11 items-center gap-2 rounded-xl border px-3.5 text-xs font-medium leading-normal transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60',
                   chip.active
-                    ? 'border-[#454C56] bg-matte-accent text-[#111315]'
-                    : 'border-matte-border bg-matte-elevated/50 text-[#CBD2DC] hover:border-matte-border-hover hover:bg-matte-elevated hover:text-matte-text-primary',
+                    ? 'border-matte-gold/50 bg-matte-brand text-white'
+                    : 'border-matte-border bg-matte-elevated/50 text-matte-text-secondary hover:border-matte-border-hover hover:bg-matte-elevated hover:text-matte-text-primary',
                 )}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <Icon className={cn('h-3.5 w-3.5 shrink-0', chip.active && 'text-matte-gold')} aria-hidden="true" />
                 {chip.label}
                 {chip.count > 0 ? (
                   <span
                     className={cn(
                       'font-inter text-[11px] font-semibold tabular-nums',
-                      chip.active ? 'text-[#111315]/70' : 'text-matte-text-secondary',
+                      chip.active ? 'text-matte-gold' : 'text-matte-text-secondary',
                     )}
                   >
                     {chip.count}
@@ -288,8 +288,8 @@ export function FilterBar({ brands, totalCount, statusCounts, typeCounts, brandC
             className={cn(
               'inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-xs font-medium leading-normal transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60',
               activeStatus === 'all'
-                ? 'border-[#454C56] bg-matte-elevated text-matte-text-primary'
-                : 'border-transparent text-[#CBD2DC] hover:bg-matte-elevated/60 hover:text-matte-text-primary',
+                ? 'border-matte-gold/40 bg-[rgba(122,18,22,0.22)] text-matte-text-primary'
+                : 'border-transparent text-matte-text-secondary hover:bg-matte-elevated/60 hover:text-matte-text-primary',
             )}
           >
             ทั้งหมด
@@ -305,7 +305,7 @@ export function FilterBar({ brands, totalCount, statusCounts, typeCounts, brandC
                 aria-pressed={active}
                 onClick={() => setParam('status', active ? null : status)}
                 className={cn(
-                  'inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-[#454C56] px-3.5 text-xs font-medium leading-normal transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60',
+                  'inline-flex h-11 shrink-0 items-center gap-2 rounded-lg border border-matte-border px-3.5 text-xs font-medium leading-normal transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60',
                   !active && 'hover:bg-matte-elevated/60 hover:text-matte-text-primary',
                 )}
                 style={active ? toneSelectedStyle(tone) : undefined}

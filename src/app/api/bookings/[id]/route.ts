@@ -266,6 +266,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
               startMileage,
               checkoutFuelLevel: payload.checkoutFuelLevel ?? null,
               checkoutNote: payload.checkoutNote?.trim() || null,
+              checkoutPhotoUrl: payload.checkoutPhotoUrl?.trim() || null,
               checkedOutAt: now,
               ...(noteProvided ? { adminNote: normalizedNote } : {}),
               ...(driverProvided ? { driverId: normalizedDriverId } : {}),
@@ -347,6 +348,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
                   ? payload.fuelCost
                   : null,
               checkinNote: payload.checkinNote?.trim() || null,
+              checkinPhotoUrl: payload.checkinPhotoUrl?.trim() || null,
               checkedInAt: now,
               ...(noteProvided ? { adminNote: normalizedNote } : {}),
             },

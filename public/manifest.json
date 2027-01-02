@@ -1,0 +1,21 @@
+{
+  "name": "ระบบจองรถ วิทยาลัยการอาชีพกันตัง",
+  "short_name": "KICE จองรถ",
+  "description": "ระบบจองยานพาหนะส่วนกลาง วิทยาลัยการอาชีพกันตัง ตรวจสอบสถานะรถแบบเรียลไทม์ จองรถตู้ รถยนต์ และรถมอเตอร์ไซค์ได้ในที่เดียว",
+  "lang": "th",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#161214",
+  "theme_color": "#161214",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/kice-logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

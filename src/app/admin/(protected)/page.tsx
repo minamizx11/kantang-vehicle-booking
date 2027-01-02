@@ -16,6 +16,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { DocumentExpiryBanner } from '@/components/admin/DocumentExpiryBanner';
 import { LineNotifyCard } from '@/components/admin/LineNotifyCard';
+import { OverdueAlertBanner } from '@/components/admin/OverdueAlertBanner';
 import { ReportExportBar } from '@/components/admin/ReportExportBar';
 import { ServiceAlertBanner } from '@/components/admin/ServiceAlertBanner';
 import {
@@ -28,7 +29,7 @@ import { buttonStyles } from '@/components/ui/Button';
 import { getLineConfigStatus } from '@/lib/line-notify';
 import { getBookingPolicy } from '@/lib/policy';
 import { prisma } from '@/lib/prisma';
-import { serializeVehicle } from '@/lib/serializers';
+import { serializeBooking, serializeVehicle } from '@/lib/serializers';
 import {
   BOOKING_STATUS_CONFIG,
   VEHICLE_STATUS_CONFIG,
@@ -119,33 +120,47 @@ export default async function AdminDashboardPage() {
   const todayStart = bangkokDayStart(today);
   const todayEnd = bangkokDayStart(addDaysKey(today, 1));
 
-  const [vehicles, pendingCount, pendingBookings, inProgressBookings, openLogs, bookingGroups, policy] =
-    await Promise.all([
-      prisma.vehicle.findMany({ orderBy: [{ group: 'asc' }, { code: 'asc' }] }),
-      prisma.booking.count({ where: { status: 'PENDING' } }),
-      prisma.booking.findMany({
-        where: { status: 'PENDING' },
-        include: { vehicle: true },
-        orderBy: { createdAt: 'asc' },
-        take: 5,
-      }),
-      prisma.booking.findMany({
-        where: { status: 'IN_PROGRESS' },
-        include: { vehicle: true },
-        orderBy: { endTime: 'asc' },
-        take: 5,
-      }),
-      prisma.maintenanceLog.findMany({
-        where: { isResolved: false },
-        include: { vehicle: true },
-        orderBy: { startedAt: 'desc' },
-        take: 5,
-      }),
-      prisma.booking.groupBy({ by: ['status'], _count: { _all: true } }),
-      getBookingPolicy(),
-    ]);
+  const [
+    vehicles,
+    pendingCount,
+    pendingBookings,
+    inProgressBookings,
+    overdueBookings,
+    openLogs,
+    bookingGroups,
+    policy,
+  ] = await Promise.all([
+    prisma.vehicle.findMany({ orderBy: [{ group: 'asc' }, { code: 'asc' }] }),
+    prisma.booking.count({ where: { status: 'PENDING' } }),
+    prisma.booking.findMany({
+      where: { status: 'PENDING' },
+      include: { vehicle: true },
+      orderBy: { createdAt: 'asc' },
+      take: 5,
+    }),
+    prisma.booking.findMany({
+      where: { status: 'IN_PROGRESS' },
+      include: { vehicle: true },
+      orderBy: { endTime: 'asc' },
+      take: 5,
+    }),
+    prisma.booking.findMany({
+      where: { status: 'IN_PROGRESS', endTime: { lt: now } },
+      include: { vehicle: true, driver: true },
+      orderBy: { endTime: 'asc' },
+    }),
+    prisma.maintenanceLog.findMany({
+      where: { isResolved: false },
+      include: { vehicle: true },
+      orderBy: { startedAt: 'desc' },
+      take: 5,
+    }),
+    prisma.booking.groupBy({ by: ['status'], _count: { _all: true } }),
+    getBookingPolicy(),
+  ]);
 
   const serializedVehicles = vehicles.map(serializeVehicle);
+  const serializedOverdueBookings = overdueBookings.map(serializeBooking);
 
   const totalVehicles = vehicles.length;
   const counts: Record<VehicleStatus, number> = { AVAILABLE: 0, IN_USE: 0, MAINTENANCE: 0 };
@@ -185,6 +200,8 @@ export default async function AdminDashboardPage() {
           </>
         }
       />
+
+      <OverdueAlertBanner overdueBookings={serializedOverdueBookings} showManageLink />
 
       {/* KPI สถานะรถและคำขอรออนุมัติ */}
       <section aria-label="ตัวชี้วัดภาพรวม" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">

@@ -50,21 +50,22 @@ export function VehicleCard({ vehicle }: { vehicle: VehicleView }) {
   return (
     <article
       className={cn(
-        'matte-card-interactive group relative flex flex-col overflow-hidden rounded-2xl border border-matte-border bg-matte-surface hover:bg-[#282C31] hover:border-[#525862]',
+        'matte-card-interactive group relative flex flex-col overflow-hidden rounded-2xl border border-matte-border bg-matte-surface hover:border-matte-border-hover hover:bg-matte-elevated/45',
       )}
     >
       <StatusTopBar tone={tone} />
 
-      {/* ───── รูปภาพรถ: object-contain บนพื้นสีเทาด้านพร้อม Subtle Radial Glow ───── */}
+      {/* ───── รูปภาพรถ: object-contain บนพื้นด้านพร้อม Subtle Radial Glow (รองรับทั้งโหมดมืด/สว่าง) ───── */}
       <Link
         href={detailHref}
         className="relative m-2.5 mb-0 block aspect-[16/10] overflow-hidden rounded-xl border border-matte-border bg-matte-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-matte-accent/60"
-        style={{ background: 'linear-gradient(to bottom, #2a2f35 0%, #1e2124 100%)' }}
+        style={{ background: 'var(--vehicle-media-bg)' }}
         aria-label={`ดูรายละเอียด ${vehicle.name}`}
       >
-        {/* Subtle Radial Glow: แสงโคมอ่อนกึ่งกลางบนพื้นสีเทาด้าน (#25282C) ให้ภาพโปร่งใสวางได้เนียนไม่มีกรอบขาว */}
+        {/* Subtle Radial Glow: แสงโคมอ่อนกึ่งกลางให้ภาพโปร่งใสวางได้เนียนไม่มีกรอบขาว */}
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(74,84,98,0.30)_0%,_transparent_65%)]"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: 'var(--vehicle-media-glow)' }}
           aria-hidden="true"
         />
 

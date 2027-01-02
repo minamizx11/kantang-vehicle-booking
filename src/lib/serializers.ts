@@ -116,6 +116,8 @@ export function serializeBooking(
     fuelCost: booking.fuelCost,
     checkoutNote: booking.checkoutNote,
     checkinNote: booking.checkinNote,
+    checkoutPhotoUrl: booking.checkoutPhotoUrl,
+    checkinPhotoUrl: booking.checkinPhotoUrl,
     checkedOutAt: booking.checkedOutAt ? booking.checkedOutAt.toISOString() : null,
     checkedInAt: booking.checkedInAt ? booking.checkedInAt.toISOString() : null,
     createdAt: booking.createdAt.toISOString(),

@@ -8,13 +8,16 @@ import {
   Banknote,
   Building2,
   CalendarClock,
+  Camera,
   Check,
   CheckCircle2,
   ClipboardCheck,
   Clock3,
+  ExternalLink,
   Fuel,
   Gauge,
   KeyRound,
+  Loader2,
   MapPin,
   MessageSquarePlus,
   Phone,
@@ -22,6 +25,7 @@ import {
   RotateCcw,
   Search,
   SearchX,
+  Trash2,
   UserCheck,
   UserRound,
   UsersRound,
@@ -60,6 +64,7 @@ import {
   type FuelLevel,
 } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { OverdueAlertBanner } from './OverdueAlertBanner';
 import { ReportExportBar } from './ReportExportBar';
 
 type AdminAction = 'approve' | 'reject' | 'pickup' | 'return' | 'cancel' | 'note' | 'assignDriver';
@@ -129,6 +134,8 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
   const [startMileageInput, setStartMileageInput] = useState('');
   const [checkoutFuel, setCheckoutFuel] = useState<FuelLevel>('FULL');
   const [checkoutNote, setCheckoutNote] = useState('');
+  const [checkoutPhotoUrl, setCheckoutPhotoUrl] = useState('');
+  const [checkoutPhotoUploading, setCheckoutPhotoUploading] = useState(false);
 
   // Modal: รับคืนรถ (Check-in)
   const [checkinTarget, setCheckinTarget] = useState<BookingView | null>(null);
@@ -136,6 +143,8 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
   const [checkinFuel, setCheckinFuel] = useState<FuelLevel>('FULL');
   const [fuelCostInput, setFuelCostInput] = useState('');
   const [checkinNote, setCheckinNote] = useState('');
+  const [checkinPhotoUrl, setCheckinPhotoUrl] = useState('');
+  const [checkinPhotoUploading, setCheckinPhotoUploading] = useState(false);
 
   const counts = useMemo(() => {
     const result: Record<BookingStatus, number> = {
@@ -253,16 +262,58 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
     }
   }
 
+  async function handleInspectionPhotoUpload(file: File | undefined, stage: 'checkout' | 'checkin') {
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setModalError('รองรับเฉพาะไฟล์รูปภาพ JPG, PNG หรือ WebP เท่านั้น');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setModalError('ขนาดไฟล์รูปภาพต้องไม่เกิน 5 MB');
+      return;
+    }
+
+    setModalError(null);
+    if (stage === 'checkout') setCheckoutPhotoUploading(true);
+    else setCheckinPhotoUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('stage', stage);
+      const response = await fetch('/api/uploads/booking-photo', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = (await response.json().catch(() => null)) as {
+        imageUrl?: string;
+        error?: string;
+      } | null;
+      if (!response.ok || !data?.imageUrl) {
+        setModalError(data?.error ?? 'อัปโหลดรูปภาพไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        return;
+      }
+      if (stage === 'checkout') setCheckoutPhotoUrl(data.imageUrl);
+      else setCheckinPhotoUrl(data.imageUrl);
+    } catch {
+      setModalError('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่ออัปโหลดรูปได้');
+    } finally {
+      if (stage === 'checkout') setCheckoutPhotoUploading(false);
+      else setCheckinPhotoUploading(false);
+    }
+  }
+
   function openCheckout(booking: BookingView) {
     setModalError(null);
     setStartMileageInput(String(booking.startMileage ?? booking.vehicle?.mileage ?? 0));
     setCheckoutFuel(booking.checkoutFuelLevel ?? 'FULL');
     setCheckoutNote(booking.checkoutNote ?? '');
+    setCheckoutPhotoUrl(booking.checkoutPhotoUrl ?? '');
     setCheckoutTarget(booking);
   }
 
   async function confirmCheckout() {
-    if (!checkoutTarget) return;
+    if (!checkoutTarget || checkoutPhotoUploading) return;
     const mileage = Number(startMileageInput);
     if (startMileageInput.trim() === '' || !Number.isInteger(mileage) || mileage < 0) {
       setModalError('กรุณากรอกเลขไมล์ก่อนออกรถเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป');
@@ -275,6 +326,7 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
         startMileage: mileage,
         checkoutFuelLevel: checkoutFuel,
         checkoutNote: checkoutNote.trim() || null,
+        checkoutPhotoUrl: checkoutPhotoUrl.trim() || null,
       },
       true,
     );
@@ -290,6 +342,7 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
     setCheckinFuel(booking.checkoutFuelLevel ?? 'FULL');
     setFuelCostInput('');
     setCheckinNote('');
+    setCheckinPhotoUrl(booking.checkinPhotoUrl ?? '');
     setCheckinTarget(booking);
   }
 
@@ -325,6 +378,7 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
       fuelCost = parsedCost;
     }
 
+    if (checkinPhotoUploading) return;
     const ok = await runAction(
       checkinTarget,
       'return',
@@ -333,6 +387,7 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
         checkinFuelLevel: checkinFuel,
         fuelCost,
         checkinNote: checkinNote.trim() || null,
+        checkinPhotoUrl: checkinPhotoUrl.trim() || null,
       },
       true,
     );
@@ -373,6 +428,12 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
 
   const hasFilters = Boolean(query.trim()) || statusFilter !== 'ALL';
   const pendingCount = counts.PENDING;
+  const overdueBookings = useMemo(() => {
+    const nowMs = Date.now();
+    return bookings.filter(
+      (b) => b.status === 'IN_PROGRESS' && new Date(b.endTime).getTime() < nowMs,
+    );
+  }, [bookings]);
 
   return (
     <div>
@@ -391,6 +452,8 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
           </span>
         }
       />
+
+      <OverdueAlertBanner overdueBookings={overdueBookings} />
 
       {/* แถบส่งออกรายงาน Excel */}
       <ReportExportBar compact className="mb-5" />
@@ -512,7 +575,9 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
               booking.endMileage !== null ||
               booking.fuelCost !== null ||
               booking.checkoutNote ||
-              booking.checkinNote;
+              booking.checkinNote ||
+              booking.checkoutPhotoUrl ||
+              booking.checkinPhotoUrl;
 
             return (
               <article key={booking.id} className="overflow-hidden rounded-2xl border border-matte-border bg-matte-surface">
@@ -681,6 +746,52 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
                                   <span className="font-medium text-matte-text-primary">สภาพตอนคืน: </span>
                                   {booking.checkinNote}
                                 </p>
+                              ) : null}
+                            </div>
+                          ) : null}
+                          {booking.checkoutPhotoUrl || booking.checkinPhotoUrl ? (
+                            <div className="mt-2.5 grid grid-cols-2 gap-3 border-t border-matte-border pt-2.5 sm:max-w-md">
+                              {booking.checkoutPhotoUrl ? (
+                                <a
+                                  href={booking.checkoutPhotoUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="group block overflow-hidden rounded-xl border border-matte-border bg-matte-surface transition-colors hover:border-matte-border-hover"
+                                >
+                                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-matte-canvas">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={booking.checkoutPhotoUrl}
+                                      alt={`รูปสภาพรถก่อนออก ${booking.bookingCode}`}
+                                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                                    />
+                                  </div>
+                                  <div className="flex items-center justify-between px-2.5 py-1.5 text-[11px] text-matte-text-secondary">
+                                    <span>รูปก่อนออกรถ</span>
+                                    <ExternalLink className="h-3 w-3 text-matte-text-muted" aria-hidden="true" />
+                                  </div>
+                                </a>
+                              ) : null}
+                              {booking.checkinPhotoUrl ? (
+                                <a
+                                  href={booking.checkinPhotoUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="group block overflow-hidden rounded-xl border border-matte-border bg-matte-surface transition-colors hover:border-matte-border-hover"
+                                >
+                                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-matte-canvas">
+                                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                                    <img
+                                      src={booking.checkinPhotoUrl}
+                                      alt={`รูปสภาพรถตอนคืน ${booking.bookingCode}`}
+                                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                                    />
+                                  </div>
+                                  <div className="flex items-center justify-between px-2.5 py-1.5 text-[11px] text-matte-text-secondary">
+                                    <span>รูปตอนคืนรถ</span>
+                                    <ExternalLink className="h-3 w-3 text-matte-text-muted" aria-hidden="true" />
+                                  </div>
+                                </a>
                               ) : null}
                             </div>
                           ) : null}
@@ -1067,6 +1178,66 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
               disabled={Boolean(busy)}
             />
           </div>
+
+          <div>
+            <span className="label-base">รูปถ่ายสภาพรถก่อนออกรถ (ไม่บังคับ)</span>
+            {checkoutPhotoUrl ? (
+              <div className="overflow-hidden rounded-xl border border-matte-border bg-matte-canvas/60">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-matte-canvas">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={checkoutPhotoUrl}
+                    alt="ตัวอย่างรูปสภาพรถก่อนออกรถ"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 px-3 py-2">
+                  <a
+                    href={checkoutPhotoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-matte-text-secondary hover:text-matte-text-primary"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    เปิดดูรูปเต็ม
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setCheckoutPhotoUrl('')}
+                    disabled={Boolean(busy) || checkoutPhotoUploading}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-[#F87171] transition-colors hover:bg-[rgba(239,68,68,0.12)] disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ลบรูป
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-matte-border bg-matte-canvas/50 px-4 py-4 text-center transition-colors hover:border-matte-border-hover hover:bg-matte-elevated/40">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  capture="environment"
+                  className="sr-only"
+                  disabled={Boolean(busy) || checkoutPhotoUploading}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    void handleInspectionPhotoUpload(file, 'checkout');
+                    event.target.value = '';
+                  }}
+                />
+                {checkoutPhotoUploading ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-matte-text-secondary" aria-hidden="true" />
+                ) : (
+                  <Camera className="h-5 w-5 text-matte-text-secondary" aria-hidden="true" />
+                )}
+                <span className="text-xs font-medium text-matte-text-primary">
+                  {checkoutPhotoUploading ? 'กำลังอัปโหลดรูปภาพ...' : 'ถ่ายรูปหรือเลือกไฟล์สภาพรถก่อนออก'}
+                </span>
+                <span className="text-[11px] text-matte-text-muted">รองรับ JPG, PNG, WebP ไม่เกิน 5 MB</span>
+              </label>
+            )}
+          </div>
         </div>
       </Modal>
 
@@ -1233,6 +1404,66 @@ export function BookingManager({ initialBookings }: { initialBookings: BookingVi
               className="input-base resize-y"
               disabled={Boolean(busy)}
             />
+          </div>
+
+          <div>
+            <span className="label-base">รูปถ่ายสภาพรถตอนคืนรถ (ไม่บังคับ)</span>
+            {checkinPhotoUrl ? (
+              <div className="overflow-hidden rounded-xl border border-matte-border bg-matte-canvas/60">
+                <div className="relative aspect-[16/9] w-full overflow-hidden bg-matte-canvas">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={checkinPhotoUrl}
+                    alt="ตัวอย่างรูปสภาพรถตอนคืนรถ"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 px-3 py-2">
+                  <a
+                    href={checkinPhotoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-matte-text-secondary hover:text-matte-text-primary"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    เปิดดูรูปเต็ม
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setCheckinPhotoUrl('')}
+                    disabled={Boolean(busy) || checkinPhotoUploading}
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-[#F87171] transition-colors hover:bg-[rgba(239,68,68,0.12)] disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    ลบรูป
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-matte-border bg-matte-canvas/50 px-4 py-4 text-center transition-colors hover:border-matte-border-hover hover:bg-matte-elevated/40">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  capture="environment"
+                  className="sr-only"
+                  disabled={Boolean(busy) || checkinPhotoUploading}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    void handleInspectionPhotoUpload(file, 'checkin');
+                    event.target.value = '';
+                  }}
+                />
+                {checkinPhotoUploading ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-matte-text-secondary" aria-hidden="true" />
+                ) : (
+                  <Camera className="h-5 w-5 text-matte-text-secondary" aria-hidden="true" />
+                )}
+                <span className="text-xs font-medium text-matte-text-primary">
+                  {checkinPhotoUploading ? 'กำลังอัปโหลดรูปภาพ...' : 'ถ่ายรูปหรือเลือกไฟล์สภาพรถตอนคืน'}
+                </span>
+                <span className="text-[11px] text-matte-text-muted">รองรับ JPG, PNG, WebP ไม่เกิน 5 MB</span>
+              </label>
+            )}
           </div>
         </div>
       </Modal>

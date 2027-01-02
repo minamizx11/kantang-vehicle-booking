@@ -1,39 +1,55 @@
-# UI/UX Design System — ธีมสีเทาด้าน (Matte Gray Edition)
+# UI/UX Design System — ธีมเลือดหมู–ทอง วิทยาลัยการอาชีพกันตัง (KICE Maroon & Gold Matte Edition)
 
-เอกสารกำหนดหน้าตาและประสบการณ์ผู้ใช้งาน (UI/UX) สำหรับ **ระบบจองรถ วิทยาลัยการอาชีพกันตัง**
-
----
-
-## 1. แนวคิดหลัก: Matte Gray Aesthetic (สีเทาด้าน)
-- **ผิวสัมผัสแบบด้าน (Matte Finish)**: ให้ความรู้สึกสุขุม ทันสมัย เป็นมืออาชีพเหมือนงานยานยนต์ (Automotive Matte Graphite / Gunmetal)
-- **ลดเงาฟุ้งและแสงสะท้อน**: หลีกเลี่ยง `shadow-2xl` ฟุ้ง ๆ หรือ Gradient สีรุ้ง ใช้การไล่ระดับเฉดสีเทาด้าน (Surface Layering) คู่กับเส้นขอบบาง 1px (`1px solid`) เพื่อแยกชั้นข้อมูลให้คมชัด
-- **สีสถานะโดดเด่นทันที**: เพราะพื้นหลังเป็นสีเทาด้านที่คุมโทนนิ่ง ทำให้ป้ายสีสถานะรถ (เขียว / ส้ม / แดง) โดดเด่นและกวาดสายตาเห็นได้ภายใน 1 วินาที
+เอกสารกำหนดหน้าตาและประสบการณ์ผู้ใช้งาน (UI/UX) สำหรับ **ระบบจองรถ วิทยาลัยการอาชีพกันตัง** โดยอ้างอิงโทนสีจากตราสัญลักษณ์วิทยาลัย (`public/kice-logo.png`)
 
 ---
 
-## 2. Color Tokens (ชุดสีเทาด้าน)
+## 1. แนวคิดหลัก: Formal Maroon & Gold Matte Aesthetic
+- **ผิวสัมผัสแบบด้านโทนอุ่น (Warm Charcoal-Maroon Matte)**: ให้ความรู้สึกทางการ สุขุม น่าเชื่อถือ ทันสมัย และเข้ากับตราสัญลักษณ์วิทยาลัยการอาชีพกันตัง (เลือดหมู–ทองลายไทย)
+- **ลดเงาฟุ้งและแสงสะท้อน**: หลีกเลี่ยง `shadow-2xl` ฟุ้ง ๆ หรือ Gradient ฉูดฉาด ใช้การไล่ระดับพื้นผิวเข้มอุ่น (`#161214` -> `#201A1D` -> `#2B2125`) คู่กับเส้นขอบบาง 1px (`#3F3136`) และเส้นไฮไลต์สีทองบาง (`#E5B82A/30`) รอบโลโก้และจุดนำทางสำคัญ
+- **สีสถานะรถโดดเด่นแยกขาดจากธีม**: ป้ายสีสถานะรถใน `src/lib/status-config.ts` (เขียว `#22C55E` / ส้ม `#F59E0B` / แดง `#EF4444`) ยังคงเดิมทั้งหมดเพื่อให้กวาดสายตาแยกสถานะออกจากสีเลือดหมูของธีมได้ทันทีภายใน 1 วินาที
 
-### 2.1 โหมดหลัก: Dark Matte Gray (ค่าเริ่มต้น — แนะนำ)
-| Token | Hex | การใช้งาน |
-| :--- | :--- | :--- |
-| `--matte-canvas` | `#1C1E21` | พื้นหลังหน้าเว็บหลัก (Matte Charcoal Gray) |
-| `--matte-surface` | `#25282C` | พื้นผิว Card, Sidebar, Table Container |
-| `--matte-elevated` | `#2E3237` | พื้นผิว Hover, Modal, Dropdown, Input Field |
-| `--matte-border` | `#3A3F46` | เส้นขอบ 1px คมชัด (Hairline Border) |
-| `--matte-border-hover` | `#525862` | เส้นขอบเมื่อ Hover |
-| `--matte-text-primary` | `#F3F4F6` | ข้อความหัวข้อและข้อมูลหลัก |
-| `--matte-text-secondary` | `#A1A8B3` | ข้อความรอง, รายละเอียดรุ่นรถ, วันที่ |
-| `--matte-text-muted` | `#6E7681` | Placeholder, Metadata |
-| `--matte-accent` | `#D1D5DB` | ปุ่ม Primary แบบ Matte Silver (ตัวอักษร `#111315`) |
+---
 
-### 2.2 โหมดเสริม: Light Matte Gray (ตัวเลือกสลับโหมดสว่างแบบด้าน)
-| Token | Hex | การใช้งาน |
+## 2. Color Tokens (ชุดสีเลือดหมู–ทอง วิทยาลัยการอาชีพกันตัง)
+
+### 2.1 โหมดหลัก: Dark Maroon-Charcoal Matte (ค่าเริ่มต้น)
+| Token | Value | การใช้งาน |
 | :--- | :--- | :--- |
-| `--matte-light-canvas` | `#E4E6EA` | พื้นหลังสีเทาด้านสว่าง (ไม่ขาวจ้าแสบตา) |
-| `--matte-light-surface` | `#EFEFF2` | พื้นผิว Card แบบด้าน |
-| `--matte-light-elevated` | `#F7F8FA` | พื้นผิว Modal / Input |
-| `--matte-light-border` | `#CFD4DC` | เส้นขอบ 1px |
-| `--matte-light-text` | `#1F2328` | ข้อความหลัก |
+| `--matte-canvas` | `#161214` | พื้นหลังหน้าเว็บหลัก (โทนเข้มอุ่นอมเลือดหมู/ถ่านเข้ม) |
+| `--matte-surface` | `#201A1D` | พื้นผิว Card, Sidebar, Table Container |
+| `--matte-elevated` | `#2B2125` | พื้นผิว Hover, Modal, Dropdown, Input Field |
+| `--matte-border` | `#3F3136` | เส้นขอบ 1px คมชัด (Hairline Border) |
+| `--matte-border-hover` | `#5C464E` | เส้นขอบเมื่อ Hover |
+| `--matte-brand` | `#7A1216` | สีหลักประจำสถาบัน (เลือดหมูวิทยาลัย) สำหรับปุ่ม Primary |
+| `--matte-brand-hover` | `#94191E` | สีปุ่ม Primary เมื่อ Hover |
+| `--matte-brand-soft` | `rgba(122, 18, 22, 0.18)` | พื้นหลังอ่อนสำหรับ Active Nav / Role Tab |
+| `--matte-gold` / `--matte-accent` | `#E5B82A` | สีเน้นหรูหรา (ทองลายไทย) สำหรับ Focus Ring, Active Tab, ไฮไลต์กรอบโลโก้, แถบเน้นสำคัญ |
+| `--matte-gold-hover` / `--matte-accent-hover` | `#F3CF5A` | สีทองเมื่อ Hover |
+| `--matte-gold-soft` | `rgba(229, 184, 42, 0.14)` | พื้นหลังทองอ่อนสำหรับ Focus Glow / Highlight |
+| `--matte-text-primary` | `#F7F4F2` | ข้อความหัวข้อและข้อมูลหลัก (Contrast > 13:1 WCAG AAA) |
+| `--matte-text-secondary` | `#C2B5BA` | ข้อความรอง, รายละเอียดรุ่นรถ, วันที่ (Contrast > 8:1 WCAG AAA) |
+| `--matte-text-muted` | `#8A7B81` | Placeholder, Metadata (ผ่านเกณฑ์ WCAG AA) |
+
+### 2.2 โหมดเสริม: Light Maroon & Gold (`[data-theme="light"]` — สลับได้ผ่านปุ่ม ThemeToggle)
+| Token | Value | การใช้งาน |
+| :--- | :--- | :--- |
+| `--matte-canvas` | `#F7F3F0` | พื้นหลังโทนงาช้างอุ่น (ไม่ขาวจ้าแสบตา) |
+| `--matte-surface` | `#FFFFFF` | พื้นผิว Card, Sidebar, Table Container |
+| `--matte-elevated` | `#F1EAE6` | พื้นผิว Hover, Modal, Dropdown, Input Field |
+| `--matte-border` | `#DDD2CD` | เส้นขอบ 1px |
+| `--matte-border-hover` | `#BCA9A2` | เส้นขอบเมื่อ Hover |
+| `--matte-brand` | `#7A1216` | ปุ่ม Primary เลือดหมู (Hover `#94191E`, ตัวอักษรขาว) |
+| `--matte-gold` / `--matte-accent` | `#B5820D` | สีทองเข้มสำหรับโหมดสว่าง (Hover `#966806`) ผ่านเกณฑ์ Contrast บนพื้นสว่าง |
+| `--matte-text-primary` | `#22191C` | ข้อความหลัก |
+| `--matte-text-secondary` | `#5A494F` | ข้อความรอง |
+| `--matte-text-muted` | `#746168` | Placeholder, Metadata |
+
+### 2.3 กฎการใช้สีกับคอมโพเนนต์สำคัญ
+- **ปุ่ม Primary (`Button`)**: พื้นหลังเลือดหมู `#7A1216` (`bg-matte-brand`), ตัวอักษรขาว `#FFFFFF`, ขอบทองจาง (`border-matte-gold/35`), Hover เป็น `#94191E` (`bg-matte-brand-hover`) + ขอบทองชัดขึ้น (`border-matte-gold/60`)
+- **กรอบโลโก้ `/kice-logo.png` และ Header / Sidebar**: เพิ่มเส้นขอบหรือไฮไลต์สีทองบาง (`border-matte-gold/30` – `border-matte-gold/35`) เพื่อขับตราสัญลักษณ์วิทยาลัยให้โดดเด่น
+- **Active Nav / Role Tab**: ใช้พื้นหลังเลือดหมูอ่อน (`rgba(122, 18, 22, 0.18)`–`0.28`) คู่กับเส้นขอบสีทองบาง (`border-matte-gold/40`) และไอคอนหรือแถบนำสายตาสีทอง (`text-matte-gold` / `bg-matte-gold`)
+- **หน้าพิมพ์ A4 (`/bookings/[id]/print`)**: คงพื้นหลังสีขาว (`#FFFFFF`) ตัวอักษรสีดำ (`#111827`) และเส้นขอบตารางสีเทา-ดำทางการเพื่อประหยัดหมึกเมื่อพิมพ์เอกสารราชการ
 
 ---
 
@@ -83,7 +99,7 @@
    - ชื่อรุ่น + ยี่ห้อ (เช่น `Toyota Commuter`, `Honda Wave 125i`)
    - ป้ายทะเบียนรถสไตล์ Badge ด้าน (`นข 1011 ตรัง`) + สเปกย่อ (จำนวนที่นั่ง / ประเภท)
    - ปุ่ม Action ด้านล่าง:
-     - สถานะว่าง -> ปุ่ม `จองรถคันนี้` (Matte Silver)
+     - สถานะว่าง -> ปุ่ม `จองรถคันนี้` (Primary เลือดหมู `#7A1216` ขอบทองจาง ตัวอักษรขาว)
      - สถานะมีคนใช้งานอยู่ -> ปุ่ม `ดูเวลาว่าง / จองล่วงหน้า` (Outline)
      - สถานะซ่อมแซม -> ปุ่ม `อยู่ระหว่างซ่อมแซม` (Disabled)
 

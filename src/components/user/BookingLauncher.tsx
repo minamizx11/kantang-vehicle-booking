@@ -6,19 +6,21 @@ import { CalendarClock, CalendarPlus, ShieldAlert, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { toneStyle } from '@/components/ui/StatusBadge';
 import { BOOKING_STATUS_CONFIG, VEHICLE_STATUS_CONFIG } from '@/lib/status-config';
-import type { BookingContact, BookingPolicyView, VehicleView } from '@/lib/types';
+import type { BookingContact, BookingPolicyView, BookingView, VehicleView } from '@/lib/types';
 import { BookingModal } from './BookingModal';
 
 export function BookingLauncher({
   vehicle,
   contact,
   policy,
+  existingBookings = [],
   autoOpen = false,
   className,
 }: {
   vehicle: VehicleView;
   contact?: BookingContact | null;
   policy?: BookingPolicyView | null;
+  existingBookings?: BookingView[];
   autoOpen?: boolean;
   className?: string;
 }) {
@@ -98,6 +100,7 @@ export function BookingLauncher({
         vehicle={vehicle}
         contact={contact}
         policy={policy}
+        existingBookings={existingBookings}
       />
     </>
   );
